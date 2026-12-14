@@ -1,0 +1,419 @@
+edition,section,key,name,metric,value,unit,window,hours
+2026-W50,coverage,collector,hourly readings,hours,168,hours,week,168
+2026-W50,pool,ckpool,CKPool Solo,fee,2% of block reward,,,
+2026-W50,pool,ckpool,CKPool Solo,miners_median,35313.0,count Users (addresses),,168
+2026-W50,pool,ckpool,CKPool Solo,workers_median,55250.5,count Workers,,168
+2026-W50,pool,ckpool,CKPool Solo,hashrate_median,350000000000000000,H/s,1 hour,168
+2026-W50,pool,publicpool,Public Pool,fee,0%,,,
+2026-W50,pool,publicpool,Public Pool,miners_median,28030.0,count totalMiners (connected devices),,166
+2026-W50,pool,publicpool,Public Pool,hashrate_median,60658516887124928,H/s,10-20 minutes per device,166
+2026-W50,pool,publicpool,Public Pool,blocks_last_published,3,count,,166
+2026-W50,pool,solopool,SoloPool.org (Bitcoin),fee,2% of block reward,,,
+2026-W50,pool,solopool,SoloPool.org (Bitcoin),miners_median,245.0,count totalMiners,,168
+2026-W50,pool,solopool,SoloPool.org (Bitcoin),workers_median,323.0,count totalWorkers,,168
+2026-W50,pool,solopool,SoloPool.org (Bitcoin),hashrate_median,5918225904044284,H/s,not stated by the pool,168
+2026-W50,pool,solopool,SoloPool.org (Bitcoin),blocks_last_published,0,count,,168
+2026-W50,pool,atlaspool,AtlasPool,fee,1.5% of full reward,,,
+2026-W50,pool,atlaspool,AtlasPool,miners_median,1398.0,count miners,,168
+2026-W50,pool,atlaspool,AtlasPool,hashrate_median,44215000000000000,H/s,1 hour,168
+2026-W50,pool,nerdminers-org,NerdMiners.org pool,fee,0%,,,
+2026-W50,pool,nerdminers-org,NerdMiners.org pool,miners_median,8560.0,count Users (addresses),,168
+2026-W50,pool,nerdminers-org,NerdMiners.org pool,workers_median,12278.0,count Workers,,168
+2026-W50,pool,nerdminers-org,NerdMiners.org pool,hashrate_median,10662200000,H/s,1 hour,168
+2026-W50,pool,nerdminer-io,NerdMiner Pool,fee,0%,,,
+2026-W50,pool,nerdminer-io,NerdMiner Pool,miners_median,1866.0,count Users (addresses),,168
+2026-W50,pool,nerdminer-io,NerdMiner Pool,workers_median,4094.0,count Workers,,168
+2026-W50,pool,nerdminer-io,NerdMiner Pool,hashrate_median,580000000000000,H/s,1 hour,168
+2026-W50,pool,braiins-solo,Braiins Solo,fee,0.5% of block reward,,,
+2026-W50,pool,braiins-solo,Braiins Solo,miners_median,3305.5,count Users (addresses),,168
+2026-W50,pool,braiins-solo,Braiins Solo,workers_median,4283.5,count Workers,,168
+2026-W50,pool,braiins-solo,Braiins Solo,hashrate_median,284500000000000000,H/s,1 hour,168
+2026-W50,pool,findmyblock,FindMyBlock,fee,0%,,,
+2026-W50,pool,findmyblock,FindMyBlock,miners_median,519.5,count totalMiners (connections),,168
+2026-W50,pool,findmyblock,FindMyBlock,hashrate_median,2807675308375292,H/s,not stated by the pool,168
+2026-W50,pool,findmyblock,FindMyBlock,blocks_last_published,0,count,,168
+2026-W50,pool,nerdminer-de,NerdMiner.de pool,fee,0%,,,
+2026-W50,pool,nerdminer-de,NerdMiner.de pool,miners_median,3977.5,count totalMiners (connected devices),,168
+2026-W50,pool,nerdminer-de,NerdMiner.de pool,hashrate_median,2522869484008994,H/s,not stated by the pool,168
+2026-W50,pool,nerdminer-de,NerdMiner.de pool,blocks_last_published,0,count,,168
+2026-W50,pool,solofury,SoloFury,fee,1% of block reward,,,
+2026-W50,pool,solofury,SoloFury,miners_median,76.0,count totalMiners,,168
+2026-W50,pool,solofury,SoloFury,workers_median,118.0,count totalWorkers,,168
+2026-W50,pool,solofury,SoloFury,hashrate_median,1209198453320488,H/s,1 hour,168
+2026-W50,pool,solofury,SoloFury,blocks_last_published,0,count,,168
+2026-W50,pool,solomining-de,SoloMining.de,fee,0%,,,
+2026-W50,pool,solomining-de,SoloMining.de,miners_median,4925.5,count totalMiners (connected devices),,168
+2026-W50,pool,solomining-de,SoloMining.de,hashrate_median,8399896032740370,H/s,not stated by the pool,168
+2026-W50,pool,solomining-de,SoloMining.de,blocks_last_published,0,count,,168
+2026-W50,pool,parasite,Parasite,fee,not stated on its own site,,,
+2026-W50,pool,parasite,Parasite,miners_median,2107.0,count users,,168
+2026-W50,pool,parasite,Parasite,workers_median,4395.5,count workers,,168
+2026-W50,pool,parasite,Parasite,hashrate_median,76755000000000000,H/s,not stated by the pool,168
+2026-W50,pool,sololuck,SoloLuck,fee,0%,,,
+2026-W50,pool,sololuck,SoloLuck,miners_median,72.0,count miners (addresses),,168
+2026-W50,pool,sololuck,SoloLuck,workers_median,96.0,count workers,,168
+2026-W50,pool,sololuck,SoloLuck,hashrate_median,412500000000000,H/s,1 hour,168
+2026-W50,pool,sololuck,SoloLuck,blocks_last_published,0,count,,168
+2026-W50,pool,sololuck,SoloLuck,operator_miners_median,1.0,count,,168
+2026-W50,pool,sololuck,SoloLuck,operator_workers_median,5.0,count,,168
+2026-W50,ckpool_endpoint,solo.ckpool.org,solo.ckpool.org,users_median,16760.5,count Users,,168
+2026-W50,ckpool_endpoint,solo.ckpool.org,solo.ckpool.org,workers_median,26242.0,count Workers,,168
+2026-W50,ckpool_endpoint,solo.ckpool.org,solo.ckpool.org,hashrate_median,131500000000000000,H/s,1 hour,168
+2026-W50,ckpool_endpoint,eusolo.ckpool.org,eusolo.ckpool.org,users_median,8332.0,count Users,,141
+2026-W50,ckpool_endpoint,eusolo.ckpool.org,eusolo.ckpool.org,workers_median,12715.0,count Workers,,141
+2026-W50,ckpool_endpoint,eusolo.ckpool.org,eusolo.ckpool.org,hashrate_median,116000000000000000,H/s,1 hour,141
+2026-W50,ckpool_endpoint,ausolo.ckpool.org,ausolo.ckpool.org,users_median,753.5,count Users,,98
+2026-W50,ckpool_endpoint,ausolo.ckpool.org,ausolo.ckpool.org,workers_median,1169.0,count Workers,,98
+2026-W50,ckpool_endpoint,ausolo.ckpool.org,ausolo.ckpool.org,hashrate_median,2640000000000000,H/s,1 hour,98
+2026-W50,ckpool_endpoint,sgsolo.ckpool.org,sgsolo.ckpool.org,users_median,2391.5,count Users,,168
+2026-W50,ckpool_endpoint,sgsolo.ckpool.org,sgsolo.ckpool.org,workers_median,3596.5,count Workers,,168
+2026-W50,ckpool_endpoint,sgsolo.ckpool.org,sgsolo.ckpool.org,hashrate_median,14300000000000000,H/s,1 hour,168
+2026-W50,ckpool_endpoint,uwsolo.ckpool.org,uwsolo.ckpool.org,users_median,903.5,count Users,,168
+2026-W50,ckpool_endpoint,uwsolo.ckpool.org,uwsolo.ckpool.org,workers_median,1334.5,count Workers,,168
+2026-W50,ckpool_endpoint,uwsolo.ckpool.org,uwsolo.ckpool.org,hashrate_median,12400000000000000,H/s,1 hour,168
+2026-W50,ckpool_endpoint,uesolo.ckpool.org,uesolo.ckpool.org,users_median,35313.0,count Users,,168
+2026-W50,ckpool_endpoint,uesolo.ckpool.org,uesolo.ckpool.org,workers_median,55250.5,count Workers,,168
+2026-W50,ckpool_endpoint,uesolo.ckpool.org,uesolo.ckpool.org,hashrate_median,350000000000000000,H/s,1 hour,168
+2026-W50,device,bitaxe,bitaxe,count_median,17455.0,devices,,167
+2026-W50,device,bitaxe,bitaxe,hashrate_median,18950044613675452,H/s,,167
+2026-W50,device,bitaxe,bitaxe,average_median,1087100750358,H/s,,167
+2026-W50,device,bitaxe,bitaxe,hardest_share,19021359871011.74,difficulty,,167
+2026-W50,device,NerdQAxe++,NerdQAxe++,count_median,2127.0,devices,,167
+2026-W50,device,NerdQAxe++,NerdQAxe++,hashrate_median,10332930129169124,H/s,,167
+2026-W50,device,NerdQAxe++,NerdQAxe++,average_median,4865666331324,H/s,,167
+2026-W50,device,NerdQAxe++,NerdQAxe++,hardest_share,898399154523.2694,difficulty,,167
+2026-W50,device,NerdMiner,NerdMiner,count_median,1750.0,devices,,165
+2026-W50,device,NerdMiner,NerdMiner,hashrate_median,591519537,H/s,,165
+2026-W50,device,NerdMiner,NerdMiner,average_median,351577,H/s,,165
+2026-W50,device,NerdMiner,NerdMiner,hardest_share,362496.45406323957,difficulty,,165
+2026-W50,device,cgminer,cgminer,count_median,877.0,devices,,167
+2026-W50,device,cgminer,cgminer,hashrate_median,8349009830805988,H/s,,167
+2026-W50,device,cgminer,cgminer,average_median,9540333178325,H/s,,167
+2026-W50,device,cgminer,cgminer,hardest_share,1512092405151.95,difficulty,,167
+2026-W50,device,Starminer,Starminer,count_median,781.0,devices,,167
+2026-W50,device,Starminer,Starminer,hashrate_median,883800004060163,H/s,,167
+2026-W50,device,Starminer,Starminer,average_median,1132704754034,H/s,,167
+2026-W50,device,Starminer,Starminer,hardest_share,395465705583.4073,difficulty,,167
+2026-W50,device,LuckyMiner,LuckyMiner,count_median,721.0,devices,,167
+2026-W50,device,LuckyMiner,LuckyMiner,hashrate_median,880441723005229,H/s,,167
+2026-W50,device,LuckyMiner,LuckyMiner,average_median,1235888946384,H/s,,167
+2026-W50,device,LuckyMiner,LuckyMiner,hardest_share,75615603263.67491,difficulty,,167
+2026-W50,device,Other,Other,count_median,576.0,devices,,167
+2026-W50,device,Other,Other,hashrate_median,85782448440417,H/s,,167
+2026-W50,device,Other,Other,average_median,150471509364,H/s,,167
+2026-W50,device,Other,Other,hardest_share,998576098.8324031,difficulty,,167
+2026-W50,device,bitaxe/sv2,bitaxe/sv2,count_median,570.0,devices,,167
+2026-W50,device,bitaxe/sv2,bitaxe/sv2,hashrate_median,775051633184023,H/s,,167
+2026-W50,device,bitaxe/sv2,bitaxe/sv2,average_median,1359417340912,H/s,,167
+2026-W50,device,bitaxe/sv2,bitaxe/sv2,hardest_share,214242211031.15396,difficulty,,167
+2026-W50,device,NerdAxe,NerdAxe,count_median,541.0,devices,,167
+2026-W50,device,NerdAxe,NerdAxe,hashrate_median,453645812594391,H/s,,167
+2026-W50,device,NerdAxe,NerdAxe,average_median,842529239390,H/s,,167
+2026-W50,device,NerdAxe,NerdAxe,hardest_share,51681901502.51739,difficulty,,167
+2026-W50,device,cpuminer,cpuminer,count_median,449.0,devices,,167
+2026-W50,device,cpuminer,cpuminer,hashrate_median,11856844613,H/s,,167
+2026-W50,device,cpuminer,cpuminer,average_median,26501049,H/s,,167
+2026-W50,device,cpuminer,cpuminer,hardest_share,18407916.26932524,difficulty,,167
+2026-W50,device,NerdNOS,NerdNOS,count_median,417.0,devices,,167
+2026-W50,device,NerdNOS,NerdNOS,hashrate_median,61310540013076,H/s,,167
+2026-W50,device,NerdNOS,NerdNOS,average_median,147156714754,H/s,,167
+2026-W50,device,NerdNOS,NerdNOS,hardest_share,18926766649.821533,difficulty,,167
+2026-W50,device,NerdOCTAXE,NerdOCTAXE,count_median,334.0,devices,,167
+2026-W50,device,NerdOCTAXE,NerdOCTAXE,hashrate_median,3610801941228651,H/s,,167
+2026-W50,device,NerdOCTAXE,NerdOCTAXE,average_median,10799592801444,H/s,,167
+2026-W50,device,NerdOCTAXE,NerdOCTAXE,hardest_share,1421431422221.389,difficulty,,167
+2026-W50,device,NerdQAxe+,NerdQAxe+,count_median,207.0,devices,,167
+2026-W50,device,NerdQAxe+,NerdQAxe+,hashrate_median,483599048243369,H/s,,167
+2026-W50,device,NerdQAxe+,NerdQAxe+,average_median,2330089493831,H/s,,167
+2026-W50,device,NerdQAxe+,NerdQAxe+,hardest_share,285768377550.709,difficulty,,167
+2026-W50,device,BN55,BN55,count_median,143.0,devices,,167
+2026-W50,device,BN55,BN55,hashrate_median,152978077330311,H/s,,167
+2026-W50,device,BN55,BN55,average_median,1067216693172,H/s,,167
+2026-W50,device,BN55,BN55,hardest_share,60373338124.711136,difficulty,,167
+2026-W50,device,Miner,Miner,count_median,136.0,devices,,167
+2026-W50,device,Miner,Miner,hashrate_median,103999608783021,H/s,,167
+2026-W50,device,Miner,Miner,average_median,769965412505,H/s,,167
+2026-W50,device,Miner,Miner,hardest_share,48072383554.45786,difficulty,,167
+2026-W50,device,NerdQAxe++/sv2,NerdQAxe++/sv2,count_median,125.0,devices,,167
+2026-W50,device,NerdQAxe++/sv2,NerdQAxe++/sv2,hashrate_median,616351561249034,H/s,,167
+2026-W50,device,NerdQAxe++/sv2,NerdQAxe++/sv2,average_median,4926977782376,H/s,,167
+2026-W50,device,NerdQAxe++/sv2,NerdQAxe++/sv2,hardest_share,45110886420.38329,difficulty,,167
+2026-W50,device,NerdQX,NerdQX,count_median,73.0,devices,,167
+2026-W50,device,NerdQX,NerdQX,hashrate_median,529271196209596,H/s,,167
+2026-W50,device,NerdQX,NerdQX,average_median,7210759068496,H/s,,167
+2026-W50,device,NerdQX,NerdQX,hardest_share,248253815401.30048,difficulty,,167
+2026-W50,device,bitdsk,bitdsk,count_median,61.0,devices,,115
+2026-W50,device,bitdsk,bitdsk,hashrate_median,10326350824580,H/s,,115
+2026-W50,device,bitdsk,bitdsk,average_median,167388638602,H/s,,115
+2026-W50,device,bitdsk,bitdsk,hardest_share,24848006144.025196,difficulty,,115
+2026-W50,device,Antminer,Antminer,count_median,54.0,devices,,167
+2026-W50,device,Antminer,Antminer,hashrate_median,3658427401502418,H/s,,167
+2026-W50,device,Antminer,Antminer,average_median,68732141938459,H/s,,167
+2026-W50,device,Antminer,Antminer,hardest_share,299311615367.6942,difficulty,,167
+2026-W50,device,JingleMiner,JingleMiner,count_median,49.0,devices,,167
+2026-W50,device,JingleMiner,JingleMiner,hashrate_median,31753684871772,H/s,,167
+2026-W50,device,JingleMiner,JingleMiner,average_median,633523556183,H/s,,167
+2026-W50,device,JingleMiner,JingleMiner,hardest_share,16173157679.412493,difficulty,,167
+2026-W50,device,NMAxe,NMAxe,count_median,43.0,devices,,167
+2026-W50,device,NMAxe,NMAxe,hashrate_median,20302717766673,H/s,,167
+2026-W50,device,NMAxe,NMAxe,average_median,475787728276,H/s,,167
+2026-W50,device,NMAxe,NMAxe,hardest_share,2752111793.3731017,difficulty,,167
+2026-W50,device,2025,2025,count_median,41.0,devices,,167
+2026-W50,device,2025,2025,hashrate_median,134595934082456,H/s,,167
+2026-W50,device,2025,2025,average_median,3308877903225,H/s,,167
+2026-W50,device,2025,2025,hardest_share,55202751483.84991,difficulty,,167
+2026-W50,device,bitforge,bitforge,count_median,41.0,devices,,167
+2026-W50,device,bitforge,bitforge,hashrate_median,89482137883149,H/s,,167
+2026-W50,device,bitforge,bitforge,average_median,2178375908620,H/s,,167
+2026-W50,device,bitforge,bitforge,hardest_share,23422930913.856724,difficulty,,167
+2026-W50,device,2026,2026,count_median,34.0,devices,,167
+2026-W50,device,2026,2026,hashrate_median,1170424568298351,H/s,,167
+2026-W50,device,2026,2026,average_median,35366145768448,H/s,,167
+2026-W50,device,2026,2026,hardest_share,198692414059.95663,difficulty,,167
+2026-W50,device,Braiins,Braiins,count_median,34.0,devices,,167
+2026-W50,device,Braiins,Braiins,hashrate_median,1504516178685667,H/s,,167
+2026-W50,device,Braiins,Braiins,average_median,44210691614707,H/s,,167
+2026-W50,device,Braiins,Braiins,hardest_share,222468849806.83466,difficulty,,167
+2026-W50,device,NerdOCTAXE-γ/sv2,NerdOCTAXE-γ/sv2,count_median,29.0,devices,,167
+2026-W50,device,NerdOCTAXE-γ/sv2,NerdOCTAXE-γ/sv2,hashrate_median,305504001594516,H/s,,167
+2026-W50,device,NerdOCTAXE-γ/sv2,NerdOCTAXE-γ/sv2,average_median,10643667744451,H/s,,167
+2026-W50,device,NerdOCTAXE-γ/sv2,NerdOCTAXE-γ/sv2,hardest_share,582762691618.6406,difficulty,,167
+2026-W50,device,NMAxeGamma,NMAxeGamma,count_median,28.0,devices,,167
+2026-W50,device,NMAxeGamma,NMAxeGamma,hashrate_median,32871690674359,H/s,,167
+2026-W50,device,NMAxeGamma,NMAxeGamma,average_median,1169514634845,H/s,,167
+2026-W50,device,NMAxeGamma,NMAxeGamma,hardest_share,29479595142.22843,difficulty,,167
+2026-W50,device,GreenBit,GreenBit,count_median,27.0,devices,,159
+2026-W50,device,GreenBit,GreenBit,hashrate_median,19136794998554,H/s,,159
+2026-W50,device,GreenBit,GreenBit,average_median,703269018901,H/s,,159
+2026-W50,device,GreenBit,GreenBit,hardest_share,9348402267.885576,difficulty,,159
+2026-W50,device,THOR,THOR,count_median,22.0,devices,,167
+2026-W50,device,THOR,THOR,hashrate_median,187164008236004,H/s,,167
+2026-W50,device,THOR,THOR,average_median,8232483323789,H/s,,167
+2026-W50,device,THOR,THOR,hardest_share,41112095898.21316,difficulty,,167
+2026-W50,device,YYSLUPING,YYSLUPING,count_median,22.0,devices,,167
+2026-W50,device,YYSLUPING,YYSLUPING,hashrate_median,118602688093675,H/s,,167
+2026-W50,device,YYSLUPING,YYSLUPING,average_median,5325390666906,H/s,,167
+2026-W50,device,YYSLUPING,YYSLUPING,hardest_share,22252160102.223,difficulty,,167
+2026-W50,device,NerdAxeGamma/sv2,NerdAxeGamma/sv2,count_median,21.0,devices,,167
+2026-W50,device,NerdAxeGamma/sv2,NerdAxeGamma/sv2,hashrate_median,23221015455744,H/s,,167
+2026-W50,device,NerdAxeGamma/sv2,NerdAxeGamma/sv2,average_median,1088777330024,H/s,,167
+2026-W50,device,NerdAxeGamma/sv2,NerdAxeGamma/sv2,hardest_share,723800805.2538091,difficulty,,167
+2026-W50,device,2024,2024,count_median,19.0,devices,,167
+2026-W50,device,2024,2024,hashrate_median,630224126765936,H/s,,167
+2026-W50,device,2024,2024,average_median,34281445588274,H/s,,167
+2026-W50,device,2024,2024,hardest_share,536188506508.3531,difficulty,,167
+2026-W50,device,2022,2022,count_median,18.0,devices,,167
+2026-W50,device,2022,2022,hashrate_median,114330394472624,H/s,,167
+2026-W50,device,2022,2022,average_median,6197507509210,H/s,,167
+2026-W50,device,2022,2022,hardest_share,12000530561.624308,difficulty,,167
+2026-W50,device,whatsminer,whatsminer,count_median,17.0,devices,,167
+2026-W50,device,whatsminer,whatsminer,hashrate_median,2474098750321928,H/s,,167
+2026-W50,device,whatsminer,whatsminer,average_median,146079426956236,H/s,,167
+2026-W50,device,whatsminer,whatsminer,hardest_share,1137862197905.7576,difficulty,,167
+2026-W50,device,Bitfortun,Bitfortun,count_median,14.0,devices,,167
+2026-W50,device,Bitfortun,Bitfortun,hashrate_median,105709768448416,H/s,,167
+2026-W50,device,Bitfortun,Bitfortun,average_median,7618116082337,H/s,,167
+2026-W50,device,Bitfortun,Bitfortun,hardest_share,82519702301.47845,difficulty,,167
+2026-W50,device,Braiins/sv2,Braiins/sv2,count_median,13.0,devices,,167
+2026-W50,device,Braiins/sv2,Braiins/sv2,hashrate_median,320420417135652,H/s,,167
+2026-W50,device,Braiins/sv2,Braiins/sv2,average_median,24816511191311,H/s,,167
+2026-W50,device,Braiins/sv2,Braiins/sv2,hardest_share,72991777485.90533,difficulty,,167
+2026-W50,device,apollo,apollo,count_median,13.0,devices,,167
+2026-W50,device,apollo,apollo,hashrate_median,57168175408206,H/s,,167
+2026-W50,device,apollo,apollo,average_median,4446680330150,H/s,,167
+2026-W50,device,apollo,apollo,hardest_share,2596154832.896962,difficulty,,167
+2026-W50,device,HarloLabs,HarloLabs,count_median,11.0,devices,,167
+2026-W50,device,HarloLabs,HarloLabs,hashrate_median,22554214919149,H/s,,167
+2026-W50,device,HarloLabs,HarloLabs,average_median,2134027473276,H/s,,167
+2026-W50,device,HarloLabs,HarloLabs,hardest_share,61914024168.60132,difficulty,,167
+2026-W50,device,NerdQX/sv2,NerdQX/sv2,count_median,11.0,devices,,167
+2026-W50,device,NerdQX/sv2,NerdQX/sv2,hashrate_median,70806075136843,H/s,,167
+2026-W50,device,NerdQX/sv2,NerdQX/sv2,average_median,6272550174230,H/s,,167
+2026-W50,device,NerdQX/sv2,NerdQX/sv2,hardest_share,3944723587.538104,difficulty,,167
+2026-W50,device,Zyber8S,Zyber8S,count_median,11.0,devices,,167
+2026-W50,device,Zyber8S,Zyber8S,hashrate_median,56650042026035,H/s,,167
+2026-W50,device,Zyber8S,Zyber8S,average_median,5150003820549,H/s,,167
+2026-W50,device,Zyber8S,Zyber8S,hardest_share,29928322020.307625,difficulty,,167
+2026-W50,device,AxeForge,AxeForge,count_median,9.0,devices,,167
+2026-W50,device,AxeForge,AxeForge,hashrate_median,51622280307942,H/s,,167
+2026-W50,device,AxeForge,AxeForge,average_median,5872053406029,H/s,,167
+2026-W50,device,AxeForge,AxeForge,hardest_share,3988539029.8636823,difficulty,,167
+2026-W50,device,Luckyaxe,Luckyaxe,count_median,8.0,devices,,167
+2026-W50,device,Luckyaxe,Luckyaxe,hashrate_median,26277461847223,H/s,,167
+2026-W50,device,Luckyaxe,Luckyaxe,average_median,3067094229223,H/s,,167
+2026-W50,device,Luckyaxe,Luckyaxe,hardest_share,3872516419.7406726,difficulty,,167
+2026-W50,device,Zyber8G,Zyber8G,count_median,8.0,devices,,167
+2026-W50,device,Zyber8G,Zyber8G,hashrate_median,76484795586102,H/s,,167
+2026-W50,device,Zyber8G,Zyber8G,average_median,9308145993285,H/s,,167
+2026-W50,device,Zyber8G,Zyber8G,hardest_share,81952286117.4921,difficulty,,167
+2026-W50,device,bmminer,bmminer,count_median,8.0,devices,,167
+2026-W50,device,bmminer,bmminer,hashrate_median,88876523658434,H/s,,167
+2026-W50,device,bmminer,bmminer,average_median,10552373055612,H/s,,167
+2026-W50,device,bmminer,bmminer,hardest_share,18074540866.171814,difficulty,,167
+2026-W50,device,Magicminer,Magicminer,count_median,6.0,devices,,167
+2026-W50,device,Magicminer,Magicminer,hashrate_median,146606267951742,H/s,,167
+2026-W50,device,Magicminer,Magicminer,average_median,22579707739851,H/s,,167
+2026-W50,device,Magicminer,Magicminer,hardest_share,56290433517.02237,difficulty,,167
+2026-W50,device,NerdAxeGaia/sv2,NerdAxeGaia/sv2,count_median,6.0,devices,,166
+2026-W50,device,NerdAxeGaia/sv2,NerdAxeGaia/sv2,hashrate_median,13384641546601,H/s,,166
+2026-W50,device,NerdAxeGaia/sv2,NerdAxeGaia/sv2,average_median,2360388507850,H/s,,166
+2026-W50,device,NerdAxeGaia/sv2,NerdAxeGaia/sv2,hardest_share,1018220132.7228178,difficulty,,166
+2026-W50,device,NerdQAxe++ TPS546/sv2,NerdQAxe++ TPS546/sv2,count_median,6.0,devices,,167
+2026-W50,device,NerdQAxe++ TPS546/sv2,NerdQAxe++ TPS546/sv2,hashrate_median,35289688378692,H/s,,167
+2026-W50,device,NerdQAxe++ TPS546/sv2,NerdQAxe++ TPS546/sv2,average_median,5579325652542,H/s,,167
+2026-W50,device,NerdQAxe++ TPS546/sv2,NerdQAxe++ TPS546/sv2,hardest_share,235971665677.1885,difficulty,,167
+2026-W50,device,NexusQX1,NexusQX1,count_median,6.0,devices,,167
+2026-W50,device,NexusQX1,NexusQX1,hashrate_median,43982170029477,H/s,,167
+2026-W50,device,NexusQX1,NexusQX1,average_median,7806215288314,H/s,,167
+2026-W50,device,NexusQX1,NexusQX1,hardest_share,52113008070.38582,difficulty,,167
+2026-W50,device,NerdQAxe+/sv2,NerdQAxe+/sv2,count_median,5.0,devices,,128
+2026-W50,device,NerdQAxe+/sv2,NerdQAxe+/sv2,hashrate_median,11523908132818,H/s,,128
+2026-W50,device,NerdQAxe+/sv2,NerdQAxe+/sv2,average_median,2456425179638,H/s,,128
+2026-W50,device,NerdQAxe+/sv2,NerdQAxe+/sv2,hardest_share,9682001271.9599,difficulty,,128
+2026-W50,device,SRI/sv2,SRI/sv2,count_median,5.0,devices,,167
+2026-W50,device,SRI/sv2,SRI/sv2,hashrate_median,34187438790585,H/s,,167
+2026-W50,device,SRI/sv2,SRI/sv2,average_median,7173253331383,H/s,,167
+2026-W50,device,SRI/sv2,SRI/sv2,hardest_share,32802458503.17277,difficulty,,167
+2026-W50,device,xminer,xminer,count_median,4.0,devices,,167
+2026-W50,device,xminer,xminer,hashrate_median,321615649788044,H/s,,167
+2026-W50,device,xminer,xminer,average_median,76054706690393,H/s,,167
+2026-W50,device,xminer,xminer,hardest_share,29367999888.336044,difficulty,,167
+2026-W50,device,2021,2021,count_median,3.0,devices,,161
+2026-W50,device,2021,2021,hashrate_median,20372116678952,H/s,,161
+2026-W50,device,2021,2021,average_median,7444778670497,H/s,,161
+2026-W50,device,2021,2021,hardest_share,629366430.8503526,difficulty,,161
+2026-W50,device,GMiner,GMiner,count_median,3.0,devices,,94
+2026-W50,device,GMiner,GMiner,hashrate_median,93878641036941,H/s,,94
+2026-W50,device,GMiner,GMiner,average_median,38327431502495,H/s,,94
+2026-W50,device,GMiner,GMiner,hardest_share,23898560432.20761,difficulty,,94
+2026-W50,device,NMQAxe++,NMQAxe++,count_median,3.0,devices,,167
+2026-W50,device,NMQAxe++,NMQAxe++,hashrate_median,13327999653267,H/s,,167
+2026-W50,device,NMQAxe++,NMQAxe++,average_median,4441297197016,H/s,,167
+2026-W50,device,NMQAxe++,NMQAxe++,hardest_share,793672108.6959767,difficulty,,167
+2026-W50,device,NexusS1,NexusS1,count_median,3.0,devices,,108
+2026-W50,device,NexusS1,NexusS1,hashrate_median,27268719018800,H/s,,108
+2026-W50,device,NexusS1,NexusS1,average_median,11074162649079,H/s,,108
+2026-W50,device,NexusS1,NexusS1,hardest_share,451777624208.00574,difficulty,,108
+2026-W50,device,NexusS1_2,NexusS1_2,count_median,3.0,devices,,167
+2026-W50,device,NexusS1_2,NexusS1_2,hashrate_median,29704549111043,H/s,,167
+2026-W50,device,NexusS1_2,NexusS1_2,average_median,9901516370348,H/s,,167
+2026-W50,device,NexusS1_2,NexusS1_2,hardest_share,25437016543.48159,difficulty,,167
+2026-W50,device,hashstrike,hashstrike,count_median,3.0,devices,,130
+2026-W50,device,hashstrike,hashstrike,hashrate_median,53532466804499,H/s,,130
+2026-W50,device,hashstrike,hashstrike,average_median,20620313010439,H/s,,130
+2026-W50,device,hashstrike,hashstrike,hardest_share,34131573794.02489,difficulty,,130
+2026-W50,device,NexusS1_2/sv2,NexusS1_2/sv2,count_median,2.0,devices,,167
+2026-W50,device,NexusS1_2/sv2,NexusS1_2/sv2,hashrate_median,20311755400327,H/s,,167
+2026-W50,device,NexusS1_2/sv2,NexusS1_2/sv2,average_median,10154542616958,H/s,,167
+2026-W50,device,NexusS1_2/sv2,NexusS1_2/sv2,hardest_share,10107450146.85663,difficulty,,167
+2026-W50,device,2023,2023,count_median,1.0,devices,,167
+2026-W50,device,2023,2023,hashrate_median,19245212316611,H/s,,167
+2026-W50,device,2023,2023,average_median,19221954652686,H/s,,167
+2026-W50,device,2023,2023,hardest_share,7071342627.507049,difficulty,,167
+2026-W50,device,B,B,count_median,1.0,devices,,105
+2026-W50,device,B,B,hashrate_median,10889683239697,H/s,,105
+2026-W50,device,B,B,average_median,11035421430249,H/s,,105
+2026-W50,device,B,B,hardest_share,4430757828.107193,difficulty,,105
+2026-W50,device,Canaan/sv2,Canaan/sv2,count_median,1.0,devices,,91
+2026-W50,device,Canaan/sv2,Canaan/sv2,hashrate_median,33514518676686,H/s,,91
+2026-W50,device,Canaan/sv2,Canaan/sv2,average_median,46742567409838,H/s,,91
+2026-W50,device,Canaan/sv2,Canaan/sv2,hardest_share,15412997287.738054,difficulty,,91
+2026-W50,device,FLUMINER,FLUMINER,count_median,1.0,devices,,163
+2026-W50,device,FLUMINER,FLUMINER,hashrate_median,78651168699385,H/s,,163
+2026-W50,device,FLUMINER,FLUMINER,average_median,79071557471917,H/s,,163
+2026-W50,device,FLUMINER,FLUMINER,hardest_share,9632315581.05789,difficulty,,163
+2026-W50,device,NexusS1/sv2,NexusS1/sv2,count_median,1.0,devices,,123
+2026-W50,device,NexusS1/sv2,NexusS1/sv2,hashrate_median,11026497492723,H/s,,123
+2026-W50,device,NexusS1/sv2,NexusS1/sv2,average_median,11706940042866,H/s,,123
+2026-W50,device,NexusS1/sv2,NexusS1/sv2,hardest_share,2124172146.012678,difficulty,,123
+2026-W50,device,5tratumFW,5tratumFW,count_median,0.0,devices,,1
+2026-W50,device,5tratumFW,5tratumFW,hashrate_median,0,H/s,,1
+2026-W50,device,5tratumFW,5tratumFW,average_median,2173012105621,H/s,,1
+2026-W50,device,5tratumFW,5tratumFW,hardest_share,12037979.729888555,difficulty,,1
+2026-W50,device,AvalonMiner,AvalonMiner,count_median,0.0,devices,,1
+2026-W50,device,AvalonMiner,AvalonMiner,hashrate_median,0,H/s,,1
+2026-W50,device,AvalonMiner,AvalonMiner,average_median,184394023264338,H/s,,1
+2026-W50,device,AvalonMiner,AvalonMiner,hardest_share,11886824.494418392,difficulty,,1
+2026-W50,device,BitRex,BitRex,count_median,0.0,devices,,1
+2026-W50,device,BitRex,BitRex,hashrate_median,0,H/s,,1
+2026-W50,device,BitRex,BitRex,average_median,15578184151808,H/s,,1
+2026-W50,device,BitRex,BitRex,hardest_share,3009281.9337790897,difficulty,,1
+2026-W50,device,Bitfortun BS-1/sv2,Bitfortun BS-1/sv2,count_median,0.0,devices,,1
+2026-W50,device,Bitfortun BS-1/sv2,Bitfortun BS-1/sv2,hashrate_median,0,H/s,,1
+2026-W50,device,Bitfortun BS-1/sv2,Bitfortun BS-1/sv2,average_median,3043093778735,H/s,,1
+2026-W50,device,Bitfortun BS-1/sv2,Bitfortun BS-1/sv2,hardest_share,47358143.22161078,difficulty,,1
+2026-W50,device,Bitfortun BS-2/sv2,Bitfortun BS-2/sv2,count_median,0.0,devices,,18
+2026-W50,device,Bitfortun BS-2/sv2,Bitfortun BS-2/sv2,hashrate_median,0,H/s,,18
+2026-W50,device,Bitfortun BS-2/sv2,Bitfortun BS-2/sv2,average_median,10626490793252,H/s,,18
+2026-W50,device,Bitfortun BS-2/sv2,Bitfortun BS-2/sv2,hardest_share,619516199.4208263,difficulty,,18
+2026-W50,device,Harlo Labs/sv2,Harlo Labs/sv2,count_median,0.0,devices,,16
+2026-W50,device,Harlo Labs/sv2,Harlo Labs/sv2,hashrate_median,0,H/s,,16
+2026-W50,device,Harlo Labs/sv2,Harlo Labs/sv2,average_median,5357803182646,H/s,,16
+2026-W50,device,Harlo Labs/sv2,Harlo Labs/sv2,hardest_share,29268533.796873506,difficulty,,16
+2026-W50,device,MRR,MRR,count_median,0.0,devices,,24
+2026-W50,device,MRR,MRR,hashrate_median,0,H/s,,24
+2026-W50,device,MRR,MRR,average_median,188211555007488,H/s,,24
+2026-W50,device,MRR,MRR,hardest_share,1883171944.283017,difficulty,,24
+2026-W50,device,NexusQX1/sv2,NexusQX1/sv2,count_median,0.0,devices,,2
+2026-W50,device,NexusQX1/sv2,NexusQX1/sv2,hashrate_median,0,H/s,,2
+2026-W50,device,NexusQX1/sv2,NexusQX1/sv2,average_median,5408097944409,H/s,,2
+2026-W50,device,NexusQX1/sv2,NexusQX1/sv2,hardest_share,31536751.15671854,difficulty,,2
+2026-W50,device,NexusS1_4Pro,NexusS1_4Pro,count_median,0.0,devices,,37
+2026-W50,device,NexusS1_4Pro,NexusS1_4Pro,hashrate_median,0,H/s,,37
+2026-W50,device,NexusS1_4Pro,NexusS1_4Pro,average_median,19834877576060,H/s,,37
+2026-W50,device,NexusS1_4Pro,NexusS1_4Pro,hardest_share,1953490125.9623206,difficulty,,37
+2026-W50,device,NexusS1_8,NexusS1_8,count_median,0.0,devices,,13
+2026-W50,device,NexusS1_8,NexusS1_8,hashrate_median,0,H/s,,13
+2026-W50,device,NexusS1_8,NexusS1_8,average_median,38360128338732,H/s,,13
+2026-W50,device,NexusS1_8,NexusS1_8,hardest_share,1169041985.36469,difficulty,,13
+2026-W50,device,NiceHash,NiceHash,count_median,0.0,devices,,14
+2026-W50,device,NiceHash,NiceHash,hashrate_median,0,H/s,,14
+2026-W50,device,NiceHash,NiceHash,average_median,4121000490491808,H/s,,14
+2026-W50,device,NiceHash,NiceHash,hardest_share,53670107065.22639,difficulty,,14
+2026-W50,device,PowerPlay,PowerPlay,count_median,0.0,devices,,13
+2026-W50,device,PowerPlay,PowerPlay,hashrate_median,0,H/s,,13
+2026-W50,device,PowerPlay,PowerPlay,average_median,125194098133289,H/s,,13
+2026-W50,device,PowerPlay,PowerPlay,hardest_share,5299084265.992115,difficulty,,13
+2026-W50,device,THOR/sv2,THOR/sv2,count_median,0.0,devices,,13
+2026-W50,device,THOR/sv2,THOR/sv2,hashrate_median,0,H/s,,13
+2026-W50,device,THOR/sv2,THOR/sv2,average_median,11940788870164,H/s,,13
+2026-W50,device,THOR/sv2,THOR/sv2,hardest_share,126750151.61515985,difficulty,,13
+2026-W50,device,Zyber,Zyber,count_median,0.0,devices,,1
+2026-W50,device,Zyber,Zyber,hashrate_median,0,H/s,,1
+2026-W50,device,Zyber,Zyber,average_median,12076657811755,H/s,,1
+2026-W50,device,Zyber,Zyber,hardest_share,268181963.8950085,difficulty,,1
+2026-W50,device,farm,farm,count_median,0.0,devices,,27
+2026-W50,device,farm,farm,hashrate_median,0,H/s,,27
+2026-W50,device,farm,farm,average_median,40739756152970,H/s,,27
+2026-W50,device,farm,farm,hardest_share,477788206.5896395,difficulty,,27
+2026-W50,device,hbminer,hbminer,count_median,0.0,devices,,32
+2026-W50,device,hbminer,hbminer,hashrate_median,0,H/s,,32
+2026-W50,device,hbminer,hbminer,average_median,11020281253859,H/s,,32
+2026-W50,device,hbminer,hbminer,hardest_share,76386742715.82144,difficulty,,32
+2026-W50,device,usmo,usmo,count_median,0.0,devices,,12
+2026-W50,device,usmo,usmo,hashrate_median,0,H/s,,12
+2026-W50,device,usmo,usmo,average_median,22406560326258,H/s,,12
+2026-W50,device,usmo,usmo,hardest_share,371605379.24783885,difficulty,,12
+2026-W50,device,usmo/sv2,usmo/sv2,count_median,0.0,devices,,27
+2026-W50,device,usmo/sv2,usmo/sv2,hashrate_median,0,H/s,,27
+2026-W50,device,usmo/sv2,usmo/sv2,average_median,24499678251013,H/s,,27
+2026-W50,device,usmo/sv2,usmo/sv2,hardest_share,145401647555.65985,difficulty,,27
+2026-W50,device,volc,volc,count_median,0.0,devices,,81
+2026-W50,device,volc,volc,hashrate_median,0,H/s,,81
+2026-W50,device,volc,volc,average_median,2826759572987,H/s,,81
+2026-W50,device,volc,volc,hardest_share,10935377165.641693,difficulty,,81
+2026-W50,device,zyber/sv2,zyber/sv2,count_median,0.0,devices,,2
+2026-W50,device,zyber/sv2,zyber/sv2,hashrate_median,0,H/s,,2
+2026-W50,device,zyber/sv2,zyber/sv2,average_median,10621408399086,H/s,,2
+2026-W50,device,zyber/sv2,zyber/sv2,hardest_share,151814682.04477257,difficulty,,2
+2026-W50,headline,solo_hashrate_hs,solo_hashrate_hs,solo_hashrate_hs,761223892731814356,H/s,week,
+2026-W50,headline,pools_in_sum,pools_in_sum,pools_in_sum,ckpool publicpool solopool atlaspool nerdminers-org nerdminer-io braiins-solo findmyblock nerdminer-de solofury solomining-de sololuck,,week,
+2026-W50,headline,bitaxe_count_median,bitaxe_count_median,bitaxe_count_median,17455.0,,week,
+2026-W50,headline,average_bitaxe_hs,average_bitaxe_hs,average_bitaxe_hs,1087100750358,H/s,week,
+2026-W50,headline,home_families,home_families,home_families,bitaxe NerdQAxe++,,week,
+2026-W50,headline,home_hashrate_hs,home_hashrate_hs,home_hashrate_hs,29283483323045744,H/s,week,
+2026-W50,headline,difficulty_median,difficulty_median,difficulty_median,145088938867954.3,,week,
+2026-W50,headline,network_hashrate_hs,network_hashrate_hs,network_hashrate_hs,1038587079082011787264,H/s,week,
+2026-W50,headline,chance_home_block_month,chance_home_block_month,chance_home_block_month,0.116248,probability,week,
+2026-W50,headline,chance_is,chance_is,chance_is,lower bound,,week,
+2026-W50,headline,sololuck_bitcoin_blocks_published,sololuck_bitcoin_blocks_published,sololuck_bitcoin_blocks_published,0,,week,
