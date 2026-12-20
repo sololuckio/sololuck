@@ -30,16 +30,32 @@ jobs:
       - name: Download the census exports (sololuck.io only)
         run: |
           python3 - <<'PY'
-          import hashlib, json, os, re, sys, urllib.error, urllib.request
+          import hashlib, json, os, re, sys, time, urllib.error, urllib.request
 
           BASE = "https://sololuck.io/api/census/v1/"
           OUT = "data/census"
           UA = "sololuck-census-mirror (+https://github.com/sololuckio/sololuck)"
 
+          # Some runners cannot open a connection to sololuck.io at all (the connect
+          # times out). Retry with a pause; an HTTP answer is never retried.
+          TRIES = 4
+          NETWORK_ERRORS = (urllib.error.URLError, TimeoutError, ConnectionError)
+
           def get(url):
               req = urllib.request.Request(url, headers={"User-Agent": UA})
-              with urllib.request.urlopen(req, timeout=60) as r:
-                  return r.read()
+              for attempt in range(1, TRIES + 1):
+                  try:
+                      with urllib.request.urlopen(req, timeout=30) as r:
+                          return r.read()
+                  except urllib.error.HTTPError:
+                      raise
+                  except NETWORK_ERRORS as e:
+                      if attempt == TRIES:
+                          raise
+                      wait = 30 * attempt
+                      print("%s: no answer (%s), try %d of %d; waiting %ds"
+                            % (url, e, attempt, TRIES, wait))
+                      time.sleep(wait)
 
           def sha(b):
               return hashlib.sha256(b).hexdigest()
@@ -51,6 +67,12 @@ jobs:
                   print("The census has not been collected yet; nothing to mirror.")
                   sys.exit(0)
               raise
+          except NETWORK_ERRORS as e:
+              # Nothing was written yet, and tomorrow's run catches up, so skip
+              # the day with a warning instead of failing the run.
+              print("::warning::sololuck.io could not be reached after %d tries (%s); "
+                    "skipping today's mirror." % (TRIES, e))
+              sys.exit(0)
           doc = json.loads(cur)
           if doc.get("ok") is not True or doc.get("license") != "CC BY 4.0":
               sys.exit("current.json is not the census document; refusing to mirror it")
