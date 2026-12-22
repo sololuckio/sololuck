@@ -1,0 +1,1043 @@
+{
+ "schema": "sololuck-census-edition/1",
+ "edition": "2026-W51",
+ "revision": 1,
+ "supersedes": null,
+ "title": "Solo Mining Census 2026-W51",
+ "creator": "SoloLuck.io",
+ "license": "CC BY 4.0",
+ "license_url": "https://creativecommons.org/licenses/by/4.0/",
+ "url": "https://sololuck.io/census/2026-w51",
+ "method_url": "https://sololuck.io/census/method",
+ "week": {
+  "iso": "2026-W51",
+  "start": "2026-12-14T00:00:00Z",
+  "end": "2026-12-21T00:00:00Z"
+ },
+ "frozen_at": "2026-12-21T00:07:03Z",
+ "collector_version": "1.0",
+ "coverage": {
+  "hours": 168,
+  "of": 168,
+  "fraction": 1.0,
+  "devices_hours": 168
+ },
+ "pools": [
+  {
+   "id": "ckpool",
+   "name": "CKPool Solo",
+   "url": "https://solo.ckpool.org",
+   "fee": "2% of block reward",
+   "source": "https://raw.stats.ckpool.org/pool/pool.status",
+   "operated_by_sololuck": false,
+   "solo": true,
+   "hours": 168,
+   "miners_field": "Users (addresses)",
+   "workers_field": "Workers",
+   "miners_median": 35982.0,
+   "workers_median": 55066.5,
+   "hashrate_median_hs": 319500000000000000,
+   "hashrate_window": "1 hour"
+  },
+  {
+   "id": "publicpool",
+   "name": "Public Pool",
+   "url": "https://web.public-pool.io",
+   "fee": "0%",
+   "source": "https://public-pool.io:40557/api/pool",
+   "operated_by_sololuck": false,
+   "solo": true,
+   "hours": 168,
+   "miners_field": "totalMiners (connected devices)",
+   "workers_field": null,
+   "miners_median": 27049.5,
+   "workers_median": null,
+   "hashrate_median_hs": 64107526685011608,
+   "hashrate_window": "10-20 minutes per device",
+   "blocks_last_published": 4
+  },
+  {
+   "id": "solopool",
+   "name": "SoloPool.org (Bitcoin)",
+   "url": "https://btc.solopool.org",
+   "fee": "2% of block reward",
+   "source": "https://btc.solopool.org/api/stats",
+   "operated_by_sololuck": false,
+   "solo": true,
+   "hours": 168,
+   "miners_field": "totalMiners",
+   "workers_field": "totalWorkers",
+   "miners_median": 245.0,
+   "workers_median": 329.0,
+   "hashrate_median_hs": 6639066642178701,
+   "hashrate_window": "not stated by the pool",
+   "blocks_last_published": 0
+  },
+  {
+   "id": "atlaspool",
+   "name": "AtlasPool",
+   "url": "https://atlaspool.io",
+   "fee": "1.5% of full reward",
+   "source": "https://atlaspool.io/pool/pool.status",
+   "operated_by_sololuck": false,
+   "solo": true,
+   "hours": 168,
+   "miners_field": "miners",
+   "workers_field": null,
+   "miners_median": 1424.0,
+   "workers_median": null,
+   "hashrate_median_hs": 31760000000000000,
+   "hashrate_window": "1 hour"
+  },
+  {
+   "id": "nerdminers-org",
+   "name": "NerdMiners.org pool",
+   "url": "https://pool.nerdminers.org",
+   "fee": "0%",
+   "source": "https://pool.nerdminers.org/pool/pool.status",
+   "operated_by_sololuck": false,
+   "solo": true,
+   "hours": 168,
+   "miners_field": "Users (addresses)",
+   "workers_field": "Workers",
+   "miners_median": 8777.5,
+   "workers_median": 12742.5,
+   "hashrate_median_hs": 11252000000,
+   "hashrate_window": "1 hour"
+  },
+  {
+   "id": "nerdminer-io",
+   "name": "NerdMiner Pool",
+   "url": "https://pool.nerdminer.io",
+   "fee": "0%",
+   "source": "https://pool.nerdminer.io/api/pool",
+   "operated_by_sololuck": false,
+   "solo": true,
+   "hours": 168,
+   "miners_field": "Users (addresses)",
+   "workers_field": "Workers",
+   "miners_median": 1887.0,
+   "workers_median": 4183.0,
+   "hashrate_median_hs": 1290000000000000,
+   "hashrate_window": "1 hour"
+  },
+  {
+   "id": "braiins-solo",
+   "name": "Braiins Solo",
+   "url": "https://solo.braiins.com",
+   "fee": "0.5% of block reward",
+   "source": "https://solo.braiins.com/pool.status",
+   "operated_by_sololuck": false,
+   "solo": true,
+   "hours": 168,
+   "miners_field": "Users (addresses)",
+   "workers_field": "Workers",
+   "miners_median": 3321.0,
+   "workers_median": 4314.5,
+   "hashrate_median_hs": 286000000000000000,
+   "hashrate_window": "1 hour"
+  },
+  {
+   "id": "findmyblock",
+   "name": "FindMyBlock",
+   "url": "https://findmyblock.xyz",
+   "fee": "0%",
+   "source": "https://findmyblock.xyz/api/pool",
+   "operated_by_sololuck": false,
+   "solo": true,
+   "hours": 168,
+   "miners_field": "totalMiners (connections)",
+   "workers_field": null,
+   "miners_median": 507.0,
+   "workers_median": null,
+   "hashrate_median_hs": 2799218922163549,
+   "hashrate_window": "not stated by the pool",
+   "blocks_last_published": 0
+  },
+  {
+   "id": "nerdminer-de",
+   "name": "NerdMiner.de pool",
+   "url": "https://pool.nerdminer.de",
+   "fee": "0%",
+   "source": "https://pool.nerdminer.de/api/pool",
+   "operated_by_sololuck": false,
+   "solo": true,
+   "hours": 168,
+   "miners_field": "totalMiners (connected devices)",
+   "workers_field": null,
+   "miners_median": 4128.5,
+   "workers_median": null,
+   "hashrate_median_hs": 2894190283401172,
+   "hashrate_window": "not stated by the pool",
+   "blocks_last_published": 0
+  },
+  {
+   "id": "solofury",
+   "name": "SoloFury",
+   "url": "https://solofury.com",
+   "fee": "1% of block reward",
+   "source": "https://solofury.com/api-btc/pool",
+   "operated_by_sololuck": false,
+   "solo": true,
+   "hours": 168,
+   "miners_field": "totalMiners",
+   "workers_field": "totalWorkers",
+   "miners_median": 90.0,
+   "workers_median": 111.0,
+   "hashrate_median_hs": 675392908725908,
+   "hashrate_window": "1 hour",
+   "blocks_last_published": 0
+  },
+  {
+   "id": "solomining-de",
+   "name": "SoloMining.de",
+   "url": "https://pool.solomining.de",
+   "fee": "0%",
+   "source": "https://pool.solomining.de/api/pool",
+   "operated_by_sololuck": false,
+   "solo": true,
+   "hours": 168,
+   "miners_field": "totalMiners (connected devices)",
+   "workers_field": null,
+   "miners_median": 5045.0,
+   "workers_median": null,
+   "hashrate_median_hs": 8575743976835832,
+   "hashrate_window": "not stated by the pool",
+   "blocks_last_published": 0
+  },
+  {
+   "id": "parasite",
+   "name": "Parasite",
+   "url": "https://parasite.space",
+   "fee": "not stated on its own site",
+   "source": "https://parasite.space/api/pool-stats",
+   "operated_by_sololuck": false,
+   "solo": false,
+   "hours": 168,
+   "miners_field": "users",
+   "workers_field": "workers",
+   "miners_median": 2076.5,
+   "workers_median": 4286.0,
+   "hashrate_median_hs": 90920000000000000,
+   "hashrate_window": "not stated by the pool"
+  },
+  {
+   "id": "sololuck",
+   "name": "SoloLuck",
+   "url": "https://sololuck.io",
+   "fee": "0%",
+   "source": "https://sololuck.io/api/public",
+   "operated_by_sololuck": true,
+   "solo": true,
+   "hours": 168,
+   "miners_field": "miners (addresses)",
+   "workers_field": "workers",
+   "miners_median": 75.0,
+   "workers_median": 103.0,
+   "hashrate_median_hs": 247000000000000,
+   "hashrate_window": "1 hour",
+   "blocks_last_published": 0,
+   "operator_miners_median": 1.0,
+   "operator_workers_median": 6.0
+  }
+ ],
+ "not_published": [],
+ "ckpool_endpoints": [
+  {
+   "host": "solo.ckpool.org",
+   "hours": 168,
+   "users_median": 8882.5,
+   "workers_median": 13454.0,
+   "hashrate_1h_median_hs": 52950000000000000,
+   "hours_same_as_total": null
+  },
+  {
+   "host": "eusolo.ckpool.org",
+   "hours": 115,
+   "users_median": 9780.0,
+   "workers_median": 14480.0,
+   "hashrate_1h_median_hs": 93800000000000000,
+   "hours_same_as_total": null
+  },
+  {
+   "host": "ausolo.ckpool.org",
+   "hours": 168,
+   "users_median": 1155.0,
+   "workers_median": 1804.5,
+   "hashrate_1h_median_hs": 4200000000000000,
+   "hours_same_as_total": null
+  },
+  {
+   "host": "sgsolo.ckpool.org",
+   "hours": 168,
+   "users_median": 2696.0,
+   "workers_median": 4067.5,
+   "hashrate_1h_median_hs": 19150000000000000,
+   "hours_same_as_total": null
+  },
+  {
+   "host": "uwsolo.ckpool.org",
+   "hours": 168,
+   "users_median": 1113.0,
+   "workers_median": 1555.0,
+   "hashrate_1h_median_hs": 10300000000000000,
+   "hours_same_as_total": null
+  },
+  {
+   "host": "uesolo.ckpool.org",
+   "hours": 168,
+   "users_median": 35982.0,
+   "workers_median": 55066.5,
+   "hashrate_1h_median_hs": 319500000000000000,
+   "hours_same_as_total": 168
+  }
+ ],
+ "ckpool_check": {
+  "hours_checked": 168,
+  "hours_total_covered_endpoints": 168,
+  "users_ratio_median": 1.54965,
+  "hashrate_ratio_median": 1.86375
+ },
+ "devices": {
+  "source": "Public Pool /api/info",
+  "source_url": "https://public-pool.io:40557/api/info",
+  "hours": 168,
+  "families": [
+   {
+    "device": "bitaxe",
+    "hours_present": 168,
+    "count_median": 17204.0,
+    "hashrate_median_hs": 18740495580880664,
+    "average_median_hs": 1090685374536,
+    "hardest_share": 155954609826726.62
+   },
+   {
+    "device": "NerdQAxe++",
+    "hours_present": 168,
+    "count_median": 2086.5,
+    "hashrate_median_hs": 10171154320093904,
+    "average_median_hs": 4878584721874,
+    "hardest_share": 3376707809223.9697
+   },
+   {
+    "device": "NerdMiner",
+    "hours_present": 165,
+    "count_median": 986.5,
+    "hashrate_median_hs": 341297963,
+    "average_median_hs": 351100,
+    "hardest_share": 503508.41732345993
+   },
+   {
+    "device": "cgminer",
+    "hours_present": 168,
+    "count_median": 897.0,
+    "hashrate_median_hs": 9699890521785124,
+    "average_median_hs": 10750883418516,
+    "hardest_share": 1931185626814.0298
+   },
+   {
+    "device": "Starminer",
+    "hours_present": 168,
+    "count_median": 799.5,
+    "hashrate_median_hs": 883675667411646,
+    "average_median_hs": 1105445237295,
+    "hardest_share": 50991212145.75535
+   },
+   {
+    "device": "LuckyMiner",
+    "hours_present": 168,
+    "count_median": 683.0,
+    "hashrate_median_hs": 872092523070722,
+    "average_median_hs": 1280279091453,
+    "hardest_share": 126753601767.96161
+   },
+   {
+    "device": "Other",
+    "hours_present": 168,
+    "count_median": 658.5,
+    "hashrate_median_hs": 83937611444040,
+    "average_median_hs": 129877850154,
+    "hardest_share": 98829710.58520783
+   },
+   {
+    "device": "bitaxe/sv2",
+    "hours_present": 168,
+    "count_median": 575.0,
+    "hashrate_median_hs": 775106415265695,
+    "average_median_hs": 1347709536570,
+    "hardest_share": 577633362666.9025
+   },
+   {
+    "device": "NerdAxe",
+    "hours_present": 168,
+    "count_median": 540.0,
+    "hashrate_median_hs": 455783441759626,
+    "average_median_hs": 846303476615,
+    "hardest_share": 177742934552.86603
+   },
+   {
+    "device": "NerdNOS",
+    "hours_present": 168,
+    "count_median": 491.5,
+    "hashrate_median_hs": 71583690035631,
+    "average_median_hs": 146199590165,
+    "hardest_share": 8336530817.654822
+   },
+   {
+    "device": "cpuminer",
+    "hours_present": 168,
+    "count_median": 446.0,
+    "hashrate_median_hs": 12562860532,
+    "average_median_hs": 27901591,
+    "hardest_share": 18407916.26932524
+   },
+   {
+    "device": "NerdOCTAXE",
+    "hours_present": 168,
+    "count_median": 326.0,
+    "hashrate_median_hs": 3524715507082776,
+    "average_median_hs": 10798387537905,
+    "hardest_share": 635679487734.6729
+   },
+   {
+    "device": "NerdQAxe+",
+    "hours_present": 168,
+    "count_median": 203.0,
+    "hashrate_median_hs": 473684290859864,
+    "average_median_hs": 2337929521630,
+    "hardest_share": 134581422692.28659
+   },
+   {
+    "device": "BN55",
+    "hours_present": 168,
+    "count_median": 161.0,
+    "hashrate_median_hs": 171290507594343,
+    "average_median_hs": 1061137001765,
+    "hardest_share": 136661808193.50943
+   },
+   {
+    "device": "NerdQAxe++/sv2",
+    "hours_present": 168,
+    "count_median": 135.0,
+    "hashrate_median_hs": 662284918566164,
+    "average_median_hs": 4941642917223,
+    "hardest_share": 504975430826.4643
+   },
+   {
+    "device": "Miner",
+    "hours_present": 168,
+    "count_median": 123.0,
+    "hashrate_median_hs": 93639051227728,
+    "average_median_hs": 757462268542,
+    "hardest_share": 36443188522.46185
+   },
+   {
+    "device": "NerdQX",
+    "hours_present": 168,
+    "count_median": 69.0,
+    "hashrate_median_hs": 499589620845392,
+    "average_median_hs": 7189633251165,
+    "hardest_share": 137970976249.3422
+   },
+   {
+    "device": "JingleMiner",
+    "hours_present": 168,
+    "count_median": 64.5,
+    "hashrate_median_hs": 34733354348610,
+    "average_median_hs": 555682127001,
+    "hardest_share": 53635453793.53732
+   },
+   {
+    "device": "bitdsk",
+    "hours_present": 118,
+    "count_median": 62.0,
+    "hashrate_median_hs": 10262610085146,
+    "average_median_hs": 164936711864,
+    "hardest_share": 24848006144.025196
+   },
+   {
+    "device": "Antminer",
+    "hours_present": 168,
+    "count_median": 58.0,
+    "hashrate_median_hs": 4065845871873592,
+    "average_median_hs": 68011957187143,
+    "hardest_share": 1444425532857.478
+   },
+   {
+    "device": "bitforge",
+    "hours_present": 168,
+    "count_median": 41.0,
+    "hashrate_median_hs": 89348951468288,
+    "average_median_hs": 2206528181933,
+    "hardest_share": 240252743776.68344
+   },
+   {
+    "device": "2025",
+    "hours_present": 168,
+    "count_median": 40.0,
+    "hashrate_median_hs": 140650858959732,
+    "average_median_hs": 3573895248254,
+    "hardest_share": 89991339194.35263
+   },
+   {
+    "device": "Braiins",
+    "hours_present": 168,
+    "count_median": 38.0,
+    "hashrate_median_hs": 2874507671409354,
+    "average_median_hs": 73288413235318,
+    "hardest_share": 2650883390200.6045
+   },
+   {
+    "device": "NMAxe",
+    "hours_present": 168,
+    "count_median": 38.0,
+    "hashrate_median_hs": 17585968687216,
+    "average_median_hs": 466921793105,
+    "hardest_share": 3478553680.7450204
+   },
+   {
+    "device": "2026",
+    "hours_present": 168,
+    "count_median": 31.0,
+    "hashrate_median_hs": 997177148430844,
+    "average_median_hs": 32572404207405,
+    "hardest_share": 198692414059.95663
+   },
+   {
+    "device": "NMAxeGamma",
+    "hours_present": 168,
+    "count_median": 28.0,
+    "hashrate_median_hs": 33013195796526,
+    "average_median_hs": 1181200355956,
+    "hardest_share": 2200159351.532999
+   },
+   {
+    "device": "NerdOCTAXE-γ/sv2",
+    "hours_present": 168,
+    "count_median": 27.0,
+    "hashrate_median_hs": 295090688528067,
+    "average_median_hs": 10730487509954,
+    "hardest_share": 121544989591.92122
+   },
+   {
+    "device": "THOR",
+    "hours_present": 168,
+    "count_median": 26.0,
+    "hashrate_median_hs": 209275534627958,
+    "average_median_hs": 8097437148845,
+    "hardest_share": 1439779393307.0093
+   },
+   {
+    "device": "NerdAxeGamma/sv2",
+    "hours_present": 168,
+    "count_median": 22.0,
+    "hashrate_median_hs": 24524470055102,
+    "average_median_hs": 1094133074702,
+    "hardest_share": 5742650621.461395
+   },
+   {
+    "device": "GreenBit",
+    "hours_present": 152,
+    "count_median": 19.0,
+    "hashrate_median_hs": 14267589994551,
+    "average_median_hs": 734673137892,
+    "hardest_share": 1153337652.1945143
+   },
+   {
+    "device": "YYSLUPING",
+    "hours_present": 168,
+    "count_median": 19.0,
+    "hashrate_median_hs": 104356027821274,
+    "average_median_hs": 5472884119380,
+    "hardest_share": 42879868890.88156
+   },
+   {
+    "device": "2022",
+    "hours_present": 168,
+    "count_median": 17.0,
+    "hashrate_median_hs": 113579020441358,
+    "average_median_hs": 6832110666905,
+    "hardest_share": 12786321290.555983
+   },
+   {
+    "device": "2024",
+    "hours_present": 168,
+    "count_median": 17.0,
+    "hashrate_median_hs": 637191835817355,
+    "average_median_hs": 37452083443967,
+    "hardest_share": 380387259608.13934
+   },
+   {
+    "device": "Braiins/sv2",
+    "hours_present": 168,
+    "count_median": 15.0,
+    "hashrate_median_hs": 455438018014594,
+    "average_median_hs": 30686338446739,
+    "hardest_share": 72991777485.90533
+   },
+   {
+    "device": "NerdQX/sv2",
+    "hours_present": 168,
+    "count_median": 14.0,
+    "hashrate_median_hs": 91312437961326,
+    "average_median_hs": 6656986652610,
+    "hardest_share": 22054135772.80684
+   },
+   {
+    "device": "apollo",
+    "hours_present": 168,
+    "count_median": 14.0,
+    "hashrate_median_hs": 61771853053351,
+    "average_median_hs": 4482671990404,
+    "hardest_share": 85275659228.82817
+   },
+   {
+    "device": "Bitfortun",
+    "hours_present": 168,
+    "count_median": 13.0,
+    "hashrate_median_hs": 105753398438252,
+    "average_median_hs": 7888217046229,
+    "hardest_share": 45023474242.28046
+   },
+   {
+    "device": "whatsminer",
+    "hours_present": 168,
+    "count_median": 13.0,
+    "hashrate_median_hs": 1655719523077144,
+    "average_median_hs": 138226455195774,
+    "hardest_share": 327344063483.71783
+   },
+   {
+    "device": "HarloLabs",
+    "hours_present": 168,
+    "count_median": 12.0,
+    "hashrate_median_hs": 26342874215996,
+    "average_median_hs": 2194044963224,
+    "hardest_share": 5752514505.604429
+   },
+   {
+    "device": "Magicminer",
+    "hours_present": 168,
+    "count_median": 12.0,
+    "hashrate_median_hs": 310791887038712,
+    "average_median_hs": 26518595413972,
+    "hardest_share": 34540660557.69132
+   },
+   {
+    "device": "Zyber8S",
+    "hours_present": 168,
+    "count_median": 11.0,
+    "hashrate_median_hs": 56717341338988,
+    "average_median_hs": 5184974378938,
+    "hardest_share": 29928322020.307625
+   },
+   {
+    "device": "Luckyaxe",
+    "hours_present": 168,
+    "count_median": 10.0,
+    "hashrate_median_hs": 27952743771890,
+    "average_median_hs": 2702584020875,
+    "hardest_share": 7998768827.339699
+   },
+   {
+    "device": "bmminer",
+    "hours_present": 168,
+    "count_median": 10.0,
+    "hashrate_median_hs": 95218733629762,
+    "average_median_hs": 9711997712716,
+    "hardest_share": 25814164663.49213
+   },
+   {
+    "device": "Zyber8G",
+    "hours_present": 168,
+    "count_median": 9.0,
+    "hashrate_median_hs": 86020381254861,
+    "average_median_hs": 9166428376698,
+    "hardest_share": 33647309619.921597
+   },
+   {
+    "device": "NerdQAxe++ TPS546/sv2",
+    "hours_present": 168,
+    "count_median": 7.0,
+    "hashrate_median_hs": 41678258742442,
+    "average_median_hs": 5411975888878,
+    "hardest_share": 13228188053.561367
+   },
+   {
+    "device": "SRI/sv2",
+    "hours_present": 168,
+    "count_median": 7.0,
+    "hashrate_median_hs": 82635520609806,
+    "average_median_hs": 11569581604866,
+    "hardest_share": 23455510702.12466
+   },
+   {
+    "device": "AxeForge",
+    "hours_present": 168,
+    "count_median": 6.0,
+    "hashrate_median_hs": 26595252219860,
+    "average_median_hs": 4476555007909,
+    "hardest_share": 1953966220.6900802
+   },
+   {
+    "device": "NerdAxeGaia/sv2",
+    "hours_present": 166,
+    "count_median": 6.0,
+    "hashrate_median_hs": 13718671759491,
+    "average_median_hs": 2287337940177,
+    "hardest_share": 7207699880.106677
+   },
+   {
+    "device": "NerdQAxe+/sv2",
+    "hours_present": 165,
+    "count_median": 6.0,
+    "hashrate_median_hs": 14051118199480,
+    "average_median_hs": 2420127843469,
+    "hardest_share": 759663400.5412066
+   },
+   {
+    "device": "xminer",
+    "hours_present": 168,
+    "count_median": 6.0,
+    "hashrate_median_hs": 419257065736660,
+    "average_median_hs": 64832048233993,
+    "hardest_share": 121377552214.77469
+   },
+   {
+    "device": "NexusQX1",
+    "hours_present": 168,
+    "count_median": 5.0,
+    "hashrate_median_hs": 40237650209658,
+    "average_median_hs": 7432608101362,
+    "hardest_share": 54135043218.617
+   },
+   {
+    "device": "volc",
+    "hours_present": 114,
+    "count_median": 5.0,
+    "hashrate_median_hs": 11783720336296,
+    "average_median_hs": 2798872461590,
+    "hardest_share": 7048519822.7847
+   },
+   {
+    "device": "hashstrike",
+    "hours_present": 167,
+    "count_median": 4.0,
+    "hashrate_median_hs": 65052557568404,
+    "average_median_hs": 17189391656632,
+    "hardest_share": 7101437206.893135
+   },
+   {
+    "device": "2021",
+    "hours_present": 167,
+    "count_median": 3.0,
+    "hashrate_median_hs": 22070770305841,
+    "average_median_hs": 7959102142872,
+    "hardest_share": 1416954258.245392
+   },
+   {
+    "device": "NMQAxe++",
+    "hours_present": 168,
+    "count_median": 3.0,
+    "hashrate_median_hs": 13612850178080,
+    "average_median_hs": 4527459112278,
+    "hardest_share": 15682889512.969995
+   },
+   {
+    "device": "NexusS1_2",
+    "hours_present": 168,
+    "count_median": 3.0,
+    "hashrate_median_hs": 29788206253426,
+    "average_median_hs": 10170036984082,
+    "hardest_share": 1744580845.2690127
+   },
+   {
+    "device": "Harlo Labs/sv2",
+    "hours_present": 90,
+    "count_median": 2.0,
+    "hashrate_median_hs": 11053471423537,
+    "average_median_hs": 4777848215013,
+    "hardest_share": 430966187.3196139
+   },
+   {
+    "device": "NexusS1_2/sv2",
+    "hours_present": 168,
+    "count_median": 2.0,
+    "hashrate_median_hs": 21828158674208,
+    "average_median_hs": 9829786084150,
+    "hardest_share": 62226297453.28293
+   },
+   {
+    "device": "openmine",
+    "hours_present": 105,
+    "count_median": 2.0,
+    "hashrate_median_hs": 100755015346832,
+    "average_median_hs": 61944677968082,
+    "hardest_share": 9836676308.201296
+   },
+   {
+    "device": "2023",
+    "hours_present": 168,
+    "count_median": 1.0,
+    "hashrate_median_hs": 18870916084816,
+    "average_median_hs": 18870916084816,
+    "hardest_share": 7071342627.507049
+   },
+   {
+    "device": "B",
+    "hours_present": 94,
+    "count_median": 1.0,
+    "hashrate_median_hs": 10462131543330,
+    "average_median_hs": 10595866533812,
+    "hardest_share": 8801170023.370747
+   },
+   {
+    "device": "FLUMINER",
+    "hours_present": 166,
+    "count_median": 1.0,
+    "hashrate_median_hs": 70628532280782,
+    "average_median_hs": 70937473099568,
+    "hardest_share": 6523613727.763527
+   },
+   {
+    "device": "LiveHashRate.com",
+    "hours_present": 96,
+    "count_median": 1.0,
+    "hashrate_median_hs": 11229674491878,
+    "average_median_hs": 13225951976434,
+    "hardest_share": 22283417996.90449
+   },
+   {
+    "device": "NexusS1/sv2",
+    "hours_present": 135,
+    "count_median": 1.0,
+    "hashrate_median_hs": 11788463484764,
+    "average_median_hs": 12341063517654,
+    "hardest_share": 23268846552.091454
+   },
+   {
+    "device": "NiceHash",
+    "hours_present": 154,
+    "count_median": 1.0,
+    "hashrate_median_hs": 793586183815699,
+    "average_median_hs": 821921169132556,
+    "hardest_share": 198419522375.3876
+   },
+   {
+    "device": "WildWatts",
+    "hours_present": 93,
+    "count_median": 1.0,
+    "hashrate_median_hs": 25685135126141,
+    "average_median_hs": 89022199197258,
+    "hardest_share": 27723438693.372036
+   },
+   {
+    "device": "usmo",
+    "hours_present": 91,
+    "count_median": 1.0,
+    "hashrate_median_hs": 11834247576534,
+    "average_median_hs": 23933456972882,
+    "hardest_share": 20735867986.181236
+   },
+   {
+    "device": "AvalonMiner",
+    "hours_present": 5,
+    "count_median": 0.0,
+    "hashrate_median_hs": 0,
+    "average_median_hs": 197544209960124,
+    "hardest_share": 240350763.20736578
+   },
+   {
+    "device": "Bitfortun BS-1/sv2",
+    "hours_present": 5,
+    "count_median": 0.0,
+    "hashrate_median_hs": 0,
+    "average_median_hs": 5141611916326,
+    "hardest_share": 263145738.1916779
+   },
+   {
+    "device": "Bitfortun BS-2/sv2",
+    "hours_present": 22,
+    "count_median": 0.0,
+    "hashrate_median_hs": 0,
+    "average_median_hs": 10624072962708,
+    "hardest_share": 553344494.8941469
+   },
+   {
+    "device": "Braiins/Hashpower/sv2",
+    "hours_present": 2,
+    "count_median": 0.0,
+    "hashrate_median_hs": 0,
+    "average_median_hs": 736644648151700,
+    "hardest_share": 1374991167.8668466
+   },
+   {
+    "device": "GMiner",
+    "hours_present": 4,
+    "count_median": 0.0,
+    "hashrate_median_hs": 0,
+    "average_median_hs": 1823260735447,
+    "hardest_share": 2255680481.561471
+   },
+   {
+    "device": "MRR",
+    "hours_present": 23,
+    "count_median": 0.0,
+    "hashrate_median_hs": 0,
+    "average_median_hs": 234473070288253,
+    "hardest_share": 163989801588.69342
+   },
+   {
+    "device": "NerdOCTAXE+",
+    "hours_present": 2,
+    "count_median": 0.0,
+    "hashrate_median_hs": 0,
+    "average_median_hs": 8859512717450,
+    "hardest_share": 8150649.8547189385
+   },
+   {
+    "device": "NexusQX1/sv2",
+    "hours_present": 2,
+    "count_median": 0.0,
+    "hashrate_median_hs": 0,
+    "average_median_hs": 6350085357524,
+    "hardest_share": 6580165.341533668
+   },
+   {
+    "device": "NexusS1",
+    "hours_present": 53,
+    "count_median": 0.0,
+    "hashrate_median_hs": 0,
+    "average_median_hs": 10982231154433,
+    "hardest_share": 484678656.58249897
+   },
+   {
+    "device": "NexusS1_4Pro/sv2",
+    "hours_present": 43,
+    "count_median": 0.0,
+    "hashrate_median_hs": 0,
+    "average_median_hs": 13272068498008,
+    "hardest_share": 13128945554.410057
+   },
+   {
+    "device": "NexusS1_8",
+    "hours_present": 6,
+    "count_median": 0.0,
+    "hashrate_median_hs": 0,
+    "average_median_hs": 41021583667163,
+    "hardest_share": 212951006.5283856
+   },
+   {
+    "device": "PowerPlay",
+    "hours_present": 8,
+    "count_median": 0.0,
+    "hashrate_median_hs": 0,
+    "average_median_hs": 112549366573374,
+    "hardest_share": 2080334848.0117087
+   },
+   {
+    "device": "avalon",
+    "hours_present": 21,
+    "count_median": 0.0,
+    "hashrate_median_hs": 0,
+    "average_median_hs": 8735284477920,
+    "hardest_share": 3993495358.6621943
+   },
+   {
+    "device": "bdminer",
+    "hours_present": 1,
+    "count_median": 0.0,
+    "hashrate_median_hs": 0,
+    "average_median_hs": 504930305504442,
+    "hardest_share": 217929426.20080775
+   },
+   {
+    "device": "bitair",
+    "hours_present": 1,
+    "count_median": 0.0,
+    "hashrate_median_hs": 0,
+    "average_median_hs": 987692273629,
+    "hardest_share": 30925145.825459376
+   },
+   {
+    "device": "bixminer",
+    "hours_present": 8,
+    "count_median": 0.0,
+    "hashrate_median_hs": 0,
+    "average_median_hs": 102610777261099,
+    "hardest_share": 1972766200.2117121
+   },
+   {
+    "device": "farm",
+    "hours_present": 20,
+    "count_median": 0.0,
+    "hashrate_median_hs": 0,
+    "average_median_hs": 29831494043313,
+    "hardest_share": 50468198.69657151
+   },
+   {
+    "device": "hbminer",
+    "hours_present": 1,
+    "count_median": 0.0,
+    "hashrate_median_hs": 0,
+    "average_median_hs": 14474272636929,
+    "hardest_share": 18231091.593107745
+   },
+   {
+    "device": "mujina",
+    "hours_present": 8,
+    "count_median": 0.0,
+    "hashrate_median_hs": 0,
+    "average_median_hs": 5829059764635,
+    "hardest_share": 116781419.6337444
+   },
+   {
+    "device": "usmo/sv2",
+    "hours_present": 29,
+    "count_median": 0.0,
+    "hashrate_median_hs": 0,
+    "average_median_hs": 22763653181836,
+    "hardest_share": 279713996.87743723
+   },
+   {
+    "device": "warpaxe",
+    "hours_present": 67,
+    "count_median": 0.0,
+    "hashrate_median_hs": 0,
+    "average_median_hs": 1686567009328,
+    "hardest_share": 964769285.6768694
+   }
+  ]
+ },
+ "headline": {
+  "solo_hashrate_hs": 724488150670316770,
+  "pools_in_sum": [
+   "ckpool",
+   "publicpool",
+   "solopool",
+   "atlaspool",
+   "nerdminers-org",
+   "nerdminer-io",
+   "braiins-solo",
+   "findmyblock",
+   "nerdminer-de",
+   "solofury",
+   "solomining-de",
+   "sololuck"
+  ],
+  "bitaxe_count_median": 17204.0,
+  "average_bitaxe_hs": 1090685374536,
+  "home_families": [
+   "bitaxe",
+   "NerdQAxe++"
+  ],
+  "home_hashrate_hs": 28925772924637608,
+  "difficulty_median": 134676186573113.9,
+  "network_hashrate_hs": 964049694802530926592,
+  "chance_home_block_month": 0.123227,
+  "chance_is": "lower bound",
+  "sololuck_bitcoin_blocks_published": 0
+ },
+ "csv_sha256": "940ecac64a9d7f30e2c1a8bb9e8f3c7da511ba976781fe0ab2fd0aaacd1548c7",
+ "data_sha256": "e917edb8fb65cea8c9f645530218439b72bc784892cc45118a0ce4d6e384565a"
+}
