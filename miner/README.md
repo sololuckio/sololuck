@@ -142,8 +142,8 @@ fee is **0% — finders keepers**; solve a block and the whole reward is yours. 
 no account, no KYC.
 
 - **Stratum host:** `stratum.sololuck.io` (Bitcoin) · `bch.sololuck.io` (Bitcoin Cash)
-  - `:3335` Nano (diff 1, CPUs/nerdminers) · `:3333` Lite (Bitaxe) · `:4334` Pro ·
-    `:3334` TLS (encrypted)
+  - `:3336` Pocket (NerdMiners and other ESP32 boards) · `:3335` Nano (diff 1, CPUs) ·
+    `:3333` Lite (Bitaxe) · `:4334` Pro · `:3334` TLS (encrypted)
 - **Coinbase tag:** `/sololuck.io/`
 - **Setup / connect:** https://sololuck.io/setup
 - **Verify the claims yourself:** https://sololuck.io/verify
