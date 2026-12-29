@@ -318,17 +318,9 @@ class TestStableRelease(unittest.TestCase):
                 self.assertNotIn("8081", open(p, encoding="utf-8").read(),
                                  "%s names the retired port" % extra)
         allowed = {("sololuck.io", "3335"),
-                   # the US Bitcoin pool, added 2026-09-10
-                   ("us.stratum.sololuck.io", "3335"),
                    ("bch.sololuck.io", "3333"),
                    ("digibyte.sololuck.io", "3340")}
-        # ⭐ Doors count. This guard exists so no unsanctioned endpoint can reach a
-        # user, and since 1.11.2 a door is an endpoint the app will really mine to.
-        # ("door" is our internal word; on screen every one of these is a "pool".)
         seen = {(c["host"], c["port"]) for c in _present_chains(M).values()}
-        for c in _present_chains(M).values():
-            for host, _label in (c.get("doors") or ()):
-                seen.add((host, c["port"]))
         self.assertTrue(seen <= allowed, "unexpected endpoint: %s" % (seen - allowed))
 
     def test_no_offered_coin_calls_itself_beta(self):
@@ -410,20 +402,16 @@ class TestCoinBoundaries(unittest.TestCase):
     _REQUIRED_COIN_FIELDS = ("name", "ticker", "host", "port", "addr_label",
                              "hint", "example", "stats_url", "beta",
                              "start_note", "idle", "password")
-    # ⭐ Per-coin BY DESIGN, so it may not be on every coin — but nothing else may
-    # be. Bitcoin answers stratum in two places; the other coins have one pool
-    # each and must not carry this key at all.
-    _OPTIONAL_COIN_FIELDS = ("doors",)
 
     def test_every_coin_definition_is_complete(self):
         present = _present_chains(M)
-        allowed = set(self._REQUIRED_COIN_FIELDS) | set(self._OPTIONAL_COIN_FIELDS)
+        allowed = set(self._REQUIRED_COIN_FIELDS)
         for name, c in present.items():
             missing = set(self._REQUIRED_COIN_FIELDS) - set(c)
             self.assertFalse(missing, "coin %s is missing %s" % (name, sorted(missing)))
             extra = set(c) - allowed
             self.assertFalse(extra, "coin %s has undeclared field(s) %s — add it to "
-                                    "_REQUIRED_ or _OPTIONAL_COIN_FIELDS on purpose"
+                                    "_REQUIRED_COIN_FIELDS on purpose"
                                     % (name, sorted(extra)))
             for f in ("name", "ticker", "host", "port", "addr_label", "example", "idle"):
                 self.assertTrue(c[f], "%s.%s empty" % (name, f))
@@ -431,122 +419,6 @@ class TestCoinBoundaries(unittest.TestCase):
     def test_each_coin_has_its_own_endpoint(self):
         hosts = [c["host"] for c in _present_chains(M).values()]
         self.assertEqual(len(set(hosts)), len(hosts), "two coins share a stratum host")
-
-    # ── the Bitcoin door picker ──────────────────────────────────────────────
-    def test_only_bitcoin_has_doors(self):
-        """⛔ Bitcoin Cash and DigiByte have one pool each. A "doors" key on
-        either would mean the app might measure and choose between endpoints
-        that do not exist."""
-        for name, c in _present_chains(M).items():
-            if name == "btc":
-                self.assertGreaterEqual(len(c.get("doors") or ()), 2,
-                                        "Bitcoin should offer a choice of doors")
-            else:
-                self.assertNotIn("doors", c, "%s has one pool — it must not "
-                                             "carry doors" % name)
-
-    def test_default_door_is_the_fallback_host(self):
-        """🔴 The fail-safe. Everything that can go wrong with the probe lands on
-        CHAINS[chain]["host"], so the first door must BE that host — otherwise a
-        failed measurement quietly moves users to an endpoint nobody chose."""
-        for name, c in _present_chains(M).items():
-            doors = c.get("doors")
-            if not doors:
-                continue
-            self.assertEqual(doors[0][0], c["host"],
-                             "%s: doors[0] must equal host" % name)
-
-    def test_doors_never_point_at_another_coin(self):
-        """A Bitcoin door that resolved to the Bitcoin Cash pool would mine the
-        wrong chain with a Bitcoin address."""
-        chains = _present_chains(M)
-        for name, c in chains.items():
-            others = {o["host"] for n, o in chains.items() if n != name}
-            for host, _label in (c.get("doors") or ()):
-                self.assertNotIn(host, others,
-                                 "%s door %s is another coin's host" % (name, host))
-
-    def test_door_labels_are_present_and_distinct(self):
-        for name, c in _present_chains(M).items():
-            labels = [l for _h, l in (c.get("doors") or ())]
-            self.assertEqual(len(set(labels)), len(labels),
-                             "%s has two doors with the same label" % name)
-            for l in labels:
-                self.assertTrue(l and l.strip(), "%s has an unlabelled door" % name)
-
-    def test_resolve_host_falls_back_when_nothing_measured(self):
-        """No probe has run in this process, so every coin must resolve to the
-        host v1.11.1 used."""
-        for name, c in _present_chains(M).items():
-            if name not in M.CHAINS:
-                continue
-            self.assertEqual(M.resolve_host(name), c["host"],
-                             "%s did not fall back to its default host" % name)
-
-    def test_pick_door_orders_by_reliability_then_latency(self):
-        def row(label, ms, ok, dflt, tried=3):
-            return {"label": label, "host": label.lower(), "ms": ms, "ok": ok,
-                    "tried": tried, "default": dflt, "err": None}
-        # a door that answered once, however fast, loses to one that answered 3/3
-        self.assertEqual(
-            M.pick_door([row("A", 200.0, 3, True), row("B", 5.0, 1, False)])["label"],
-            "A")
-        # clear win on latency, both fully reliable
-        self.assertEqual(
-            M.pick_door([row("A", 300.0, 3, True), row("B", 20.0, 3, False)])["label"],
-            "B")
-
-    def test_pick_door_keeps_the_default_when_it_is_close(self):
-        """⭐ Without hysteresis two near-equal doors flap run to run on jitter,
-        splitting one user's history across two pool databases."""
-        def row(label, ms, dflt):
-            return {"label": label, "host": label.lower(), "ms": ms, "ok": 3,
-                    "tried": 3, "default": dflt, "err": None}
-        # 5 ms better: under both margins, so the default holds
-        self.assertEqual(
-            M.pick_door([row("A", 100.0, True), row("B", 95.0, False)])["label"], "A")
-        # 40 ms and 40% better: clears both margins
-        self.assertEqual(
-            M.pick_door([row("A", 100.0, True), row("B", 60.0, False)])["label"], "B")
-        # 12 ms better clears DOOR_MARGIN_MS but not the 15% — default holds
-        self.assertEqual(
-            M.pick_door([row("A", 100.0, True), row("B", 88.0, False)])["label"], "A")
-
-    def test_pick_door_returns_none_when_no_door_answers(self):
-        dead = [{"label": "A", "host": "a", "ms": None, "ok": 0, "tried": 3,
-                 "default": True, "err": "dns"},
-                {"label": "B", "host": "b", "ms": None, "ok": 0, "tried": 3,
-                 "default": False, "err": "timeout"}]
-        self.assertIsNone(M.pick_door(dead))
-        self.assertIsNone(M.pick_door([]))
-
-    def test_probe_door_never_raises_on_a_bad_host(self):
-        """🔴 This runs on a user's machine at launch. It must fail quietly."""
-        r = M.probe_door("no-such-host.sololuck.invalid", "3335", attempts=1)
-        self.assertEqual(r["ok"], 0)
-        self.assertIsNone(r["ms"])
-        self.assertTrue(r["err"])
-
-    def test_door_summary_is_safe_before_any_measurement(self):
-        self.assertTrue(M.door_summary("btc").strip())
-
-    def test_latency_is_timed_with_perf_counter_not_monotonic(self):
-        """🔴 Windows time.monotonic() is GetTickCount64() — 15.625 ms per tick,
-        confirmed on the build box. That is coarser than DOOR_MARGIN_MS, so every
-        close call would be decided by rounding and anything under a tick would
-        read as 0.0 ms. ⛔ Linux monotonic() is nanosecond-resolution, which is
-        why this can only be caught by reading the source or by running the
-        frozen exe on real Windows."""
-        src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                                "sololuck_miner.py"), encoding="utf-8").read()
-        # The comment explaining the ban names it on purpose, so look at code
-        # lines only — a comment is not a call.
-        code = [ln for ln in src.splitlines()
-                if not ln.lstrip().startswith("#")]
-        offenders = [ln.strip() for ln in code if "time.monotonic()" in ln]
-        self.assertFalse(offenders,
-                         "the door probe must time with perf_counter(): %s" % offenders)
-        self.assertIn("time.perf_counter()", src)
 
     def test_no_odds_comparison_or_promise_anywhere(self):
         """⛔ the app must not compare coins or promise anything."""
@@ -617,159 +489,6 @@ class TestCoinBoundaries(unittest.TestCase):
         self.assertLess(body.index("if not chain_enabled(CHAIN)"),
                         body.index("validate_for_chain"),
                         "the gate should refuse before anything else")
-
-
-def _miner_src():
-    return open(os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                             "sololuck_miner.py"), encoding="utf-8").read()
-
-
-class TestPoolFailover(unittest.TestCase):
-    """⭐ The pool is chosen once at launch and cpuminer-opt takes a single -o
-    URL, so a pool that dies mid-session used to leave the app reconnecting for
-    ever with nothing being submitted and nothing on screen saying so. These
-    guard the automatic move."""
-
-    NOW = 10000.0
-
-    def setUp(self):
-        self._saved_pin = M.door_state().get("pinned")
-
-    def tearDown(self):
-        """⛔ The pin is module-global. A pin left behind would make every later
-        resolve_host() answer for a pool this test invented."""
-        with M._door_lock:
-            M._door_state["pinned"] = self._saved_pin
-
-    def _btc(self):
-        chains = _present_chains(M)
-        if "btc" not in chains:
-            self.skipTest("single-coin build without Bitcoin")
-        return chains["btc"]
-
-    def test_failover_is_unreachable_for_a_single_pool_coin(self):
-        """⛔ Bitcoin Cash and DigiByte have exactly one pool. Nothing may hand
-        them a second endpoint — the only other one would be another chain's,
-        and a block solved there would pay an address the user cannot spend."""
-        for name, c in _present_chains(M).items():
-            if c.get("doors"):
-                continue
-            self.assertIsNone(M.other_door(name, c["host"]),
-                              "%s has one pool but was offered a failover" % name)
-            # every clock, counter and window below says "move now" — and the
-            # plan must STILL be None, because this coin has nowhere to go
-            self.assertIsNone(
-                M.failover_plan(name, c["host"], 0, 0.0, 0.0, self.NOW),
-                "%s: failover_plan offered a move for a one-pool coin" % name)
-            self.assertFalse(M.pin_door(name, c["host"], "anything"),
-                             "%s: a one-pool coin must not be pinnable" % name)
-            self.assertEqual(M.resolve_host(name), c["host"],
-                             "%s moved off its only pool" % name)
-
-    def test_other_pool_is_the_partner_for_bitcoin(self):
-        """The whole point: from either Bitcoin pool, the other one."""
-        doors = self._btc()["doors"]
-        self.assertGreaterEqual(len(doors), 2)
-        (h0, l0), (h1, l1) = doors[0], doors[1]
-        self.assertEqual(M.other_door("btc", h0), (h1, l1))
-        self.assertEqual(M.other_door("btc", h1), (h0, l0))     # and back again
-        self.assertNotEqual(h0, h1)
-        # ⛔ never invents an endpoint, and never pins to one
-        self.assertIsNone(M.other_door("btc", "not-a-sololuck-pool.invalid"))
-        self.assertFalse(M.pin_door("btc", "not-a-sololuck-pool.invalid", "X"))
-
-    def test_the_anti_ping_pong_cap_actually_caps(self):
-        """⛔ Two pools that are both flapping would otherwise restart the engine
-        every 90 s for ever, throwing away the work in flight each time."""
-        host = self._btc()["doors"][0][0]
-        fail_since = self.NOW - M.FAILOVER_AFTER_S - 1
-        last_accept = fail_since
-        cap = M.FAILOVER_MAX_SWITCHES
-        self.assertGreaterEqual(cap, 1)
-        self.assertLessEqual(cap, 4, "a cap this high is not a cap")
-        for n in range(cap):                       # under the cap: a move is offered
-            self.assertIsNotNone(
-                M.failover_plan("btc", host, n, fail_since, last_accept, self.NOW),
-                "no move offered after only %d switches" % n)
-        for n in (cap, cap + 1, cap + 20):         # at and above it: never again
-            self.assertIsNone(
-                M.failover_plan("btc", host, n, fail_since, last_accept, self.NOW),
-                "the cap did not hold at %d switches" % n)
-            self.assertIsNone(
-                M.failover_plan("btc", host, n, fail_since, last_accept,
-                                self.NOW + 86400.0),
-                "the cap did not hold a day later at %d switches" % n)
-
-    def test_a_blip_never_moves_anyone(self):
-        """🔴 One dropped line is not an outage. The window has to be UNBROKEN,
-        and no share may have been accepted inside it — a CPU can go a long time
-        between shares, so 'no share' alone would move healthy users."""
-        now = self.NOW
-        after = M.FAILOVER_AFTER_S
-        self.assertGreaterEqual(after, 30.0, "too short a window moves users on a blip")
-        self.assertFalse(M.failover_due(None, 0.0, now))          # healthy
-        self.assertFalse(M.failover_due(now - 1.0, 0.0, now))     # one dropped line
-        self.assertFalse(M.failover_due(now - after + 1.0, 0.0, now))
-        self.assertTrue(M.failover_due(now - after - 1.0, 0.0, now))
-        # a share accepted inside the window means the pool is answering
-        self.assertFalse(M.failover_due(now - 600.0, now - 5.0, now))
-
-    def test_the_screen_follows_the_switch(self):
-        """⛔ The endpoint on screen must never name a pool the app has left."""
-        c = self._btc()
-        if "btc" not in M.CHAINS:
-            self.skipTest("Bitcoin is not offered by this build")
-        (h0, _l0), (h1, l1) = c["doors"][0], c["doors"][1]
-        self.assertEqual(M.resolve_host("btc"), h0)      # nothing measured, no pin
-        self.assertTrue(M.pin_door("btc", h1, l1, left=_l0))
-        self.assertEqual(M.resolve_host("btc"), h1)
-        summary = M.door_summary("btc")
-        self.assertIn(l1, summary)
-        self.assertIn("pool", summary)                   # ⭐ never "door" on screen
-        # ⛔ a Bitcoin pin leaves the single-pool coins exactly where they were
-        for name, other in _present_chains(M).items():
-            if name == "btc" or name not in M.CHAINS:
-                continue
-            self.assertEqual(M.resolve_host(name), other["host"])
-
-    def test_the_probe_thread_never_touches_a_widget(self):
-        """⛔ tkinter is not thread safe. The probe runs off the UI thread, so
-        its whole answer has to travel back through the queue."""
-        src = _miner_src()
-        body = src[src.index("def _failover_probe("):
-                   src.index("def _on_failover_result(")]
-        self.assertIn("self.q.put(", body)
-        for banned in ("_lbl.config", "self._logln(", "self.status_lbl",
-                       "messagebox.", "self.start("):
-            self.assertNotIn(banned, body,
-                             "widget or UI call from the probe thread: %s" % banned)
-
-    def test_the_other_pool_must_answer_before_we_move(self):
-        """⛔ Moving to a second dead pool helps nobody, and costs the work in
-        flight. The probe is the gate, and it comes first."""
-        src = _miner_src()
-        window = src[src.index("def _failover_tick("):
-                     src.index("def _on_failover_result(")]
-        self.assertIn("probe_door(", window)
-        body = src[src.index("def _on_failover_result("):src.index("def _handle_line(")]
-        self.assertLess(body.index("if not ok:"), body.index("pin_door("),
-                        "the app pins a pool before proving it answers")
-
-    def test_the_switch_restarts_through_start(self):
-        """⭐ Same address, same worker, same thread count, same per-coin state —
-        guaranteed by reusing start(), not by re-deriving any of it here."""
-        src = _miner_src()
-        body = src[src.index("def _on_failover_result("):src.index("def _handle_line(")]
-        self.assertIn("self.start(failover=True)", body)
-        self.assertNotIn("subprocess.Popen", body)
-        self.assertIn("self._cur_addr", body)       # the address is re-checked
-        self.assertIn("self._cur_worker", body)     # and so is the worker name
-        # ⛔ and start() must not clear the move count on a failover restart,
-        # or the cap could never bite
-        st = src[src.index("    def start(self, failover=False):"):
-                 src.index("    def _read_output(")]
-        self.assertIn("if not failover:", st)
-        self.assertLess(st.index("if not failover:"), st.index("self._fo_switches = 0"))
 
 
 if __name__ == "__main__":

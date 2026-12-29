@@ -46,7 +46,7 @@ ENGINE_DIR_NAME = "SoloLuckMiner-engine"
 # line, so this is 1.11.1 — not 1.11.0, which the betas already sort inside.
 # Every v1.10.1 user auto-downloads and auto-installs this while idle, so
 # nothing unfinished may ride in it.
-APP_VERSION = "1.11.5"
+APP_VERSION = "1.12.0"
 CHANGELOG_URL = "https://sololuck.io/changelog"
 # ── coins ────────────────────────────────────────────────────────────────────
 # ONE Windows app with a coin selector (Bitcoin, Bitcoin Cash, DigiByte).
@@ -69,18 +69,6 @@ _CHAIN_BTC = {
     "addr_label": "BTC payout address", "hint": "  🔒 Nano tier · fixed",
     "example": "e.g. bc1q…",
     "stats_url": "https://sololuck.io/users/%s",
-    # ⭐ The two places SoloLuck answers Bitcoin stratum. Measured at launch;
-    # the closest one wins. The FIRST entry is the default and the fail-safe —
-    # it must stay identical to "host" above, so that a build whose probe finds
-    # nothing behaves exactly like v1.11.1 did.
-    # ⛔ Bitcoin only. Bitcoin Cash and DigiByte have one pool each and carry no
-    # "doors" key at all, so resolve_host() hands back their "host" untouched.
-    # ⭐ The label is what the user reads ("the Asia pool", "the US pool"), so it
-    # names the REGION, not the city: it matches how the site names its endpoints
-    # (sg./us.) and means something to a reader who has never heard of either
-    # datacentre.
-    "doors": (("sololuck.io", "Asia"),
-              ("us.stratum.sololuck.io", "US")),
     # The Nano port already starts every connection at difficulty 1, so there is
     # nothing to ask for.
     "password": "x",
@@ -188,331 +176,6 @@ if CHAIN not in CHAINS:
 CHAIN_DEF = CHAINS[CHAIN]          # the coin selected at startup
 
 
-# ── choosing a door ───────────────────────────────────────────────────────────
-# Bitcoin answers in Jakarta and in Phoenix. Shares that cross the Pacific and
-# back are shares racing the rest of the network with a handicap, so the app
-# measures both at launch and mines to whichever replies fastest.
-#
-# ⭐ Not ICMP. A --noconsole build cannot run ping.exe without flashing a console
-# window, and raw ICMP sockets need Administrator on Windows. The TCP handshake
-# to the real stratum port is privilege-free, measures the path that will carry
-# the work, and proves the port answers. The mining.subscribe after it proves a
-# live ckpool is behind that port — so a door that accepts connections while its
-# pool is down can never win.
-#
-# 🔴 Every failure lands on DOORS[0], which is the same host v1.11.1 used. A
-# probe that breaks costs nothing.
-# 🔴 perf_counter(), NEVER monotonic(). On Windows — the only platform this app
-# ships on — time.monotonic() is GetTickCount64() with a resolution of 15.625 ms
-# (confirmed on the build box, Python 3.12.7). Every latency under one tick reads
-# as 0.0 ms, DOOR_MARGIN_MS below is smaller than a single tick, and the picker
-# cannot tell two nearby doors apart. perf_counter() is QueryPerformanceCounter()
-# at 0.1 µs. ⛔ On Linux monotonic() is nanosecond-resolution, so this bug is
-# INVISIBLE in local testing — the frozen exe on real Windows is what caught it.
-DOOR_ATTEMPTS      = 3       # take the best of three: min RTT is the honest one
-DOOR_CONNECT_TMO   = 2.0     # seconds, TCP handshake
-DOOR_SUBSCRIBE_TMO = 2.5     # seconds, waiting for the stratum reply
-# A challenger must beat the default by BOTH of these to displace it. Without a
-# margin two near-equal doors flap run to run on jitter alone, and one user's
-# history ends up split across two pool databases.
-DOOR_MARGIN_PCT    = 0.15
-DOOR_MARGIN_MS     = 10.0
-
-_door_lock  = threading.Lock()
-# "pinned" is the failover's answer: where the app is ACTUALLY mining now,
-# which outranks whatever the launch measurement picked. None until a pool stops
-# answering. ⛔ Only ever set for a coin that HAS doors — see pin_door().
-_door_state = {"done": False, "results": [], "host": None, "picked": None,
-               "pinned": None}
-
-
-def probe_door(host, port, attempts=DOOR_ATTEMPTS):
-    """Time the TCP handshake to a stratum port and confirm a pool is behind it.
-
-    Returns a dict; never raises. ms is the best of `attempts` successful
-    handshakes, or None if none succeeded."""
-    out = {"host": host, "port": port, "ip": None, "ms": None,
-           "ok": 0, "tried": 0, "err": None}
-    try:
-        infos = socket.getaddrinfo(host, int(port), 0, socket.SOCK_STREAM)
-    except Exception as e:
-        out["err"] = "dns: %s" % e
-        return out
-    if not infos:
-        out["err"] = "dns: no address"
-        return out
-    fam, typ, proto, _cn, sa = infos[0]
-    out["ip"] = sa[0]
-    best = None
-    for _ in range(attempts):
-        out["tried"] += 1
-        sk = None
-        try:
-            sk = socket.socket(fam, typ, proto)
-            sk.settimeout(DOOR_CONNECT_TMO)
-            t0 = time.perf_counter()
-            sk.connect(sa)
-            ms = (time.perf_counter() - t0) * 1000.0
-            # ⭐ The handshake is the measurement; the subscribe is the proof.
-            sk.settimeout(DOOR_SUBSCRIBE_TMO)
-            sk.sendall(b'{"id":1,"method":"mining.subscribe",'
-                       b'"params":["sololuck-probe"]}\n')
-            buf = b""
-            deadline = time.perf_counter() + DOOR_SUBSCRIBE_TMO
-            while b"\n" not in buf and time.perf_counter() < deadline:
-                chunk = sk.recv(4096)
-                if not chunk:
-                    break
-                buf += chunk
-            line = buf.split(b"\n", 1)[0].decode("utf-8", "replace").strip()
-            if not line:
-                raise IOError("no stratum reply")
-            msg = json.loads(line)
-            # ckpool answers {"result":[[["mining.notify",..]],"<xnonce1>",N],..}
-            if msg.get("result") in (None, False):
-                raise IOError("stratum refused")
-            out["ok"] += 1
-            if best is None or ms < best:
-                best = ms
-        except Exception as e:
-            out["err"] = "%s" % e
-        finally:
-            if sk is not None:
-                try:
-                    sk.close()
-                except Exception:
-                    pass
-    out["ms"] = best
-    return out
-
-
-def measure_doors(doors, port):
-    """Probe every door at once. Always returns one row per door, in order."""
-    res = [None] * len(doors)
-
-    def run(i, host):
-        try:
-            res[i] = probe_door(host, port)
-        except Exception as e:                       # belt and braces
-            res[i] = {"host": host, "port": port, "ip": None, "ms": None,
-                      "ok": 0, "tried": 0, "err": "%s" % e}
-
-    threads = []
-    for i, (host, _label) in enumerate(doors):
-        t = threading.Thread(target=run, args=(i, host), daemon=True)
-        t.start()
-        threads.append(t)
-    budget = DOOR_ATTEMPTS * (DOOR_CONNECT_TMO + DOOR_SUBSCRIBE_TMO) + 2.0
-    end = time.perf_counter() + budget
-    for t in threads:
-        t.join(max(0.0, end - time.perf_counter()))
-    for i, (host, label) in enumerate(doors):
-        if res[i] is None:
-            res[i] = {"host": host, "port": port, "ip": None, "ms": None,
-                      "ok": 0, "tried": 0, "err": "timed out"}
-        res[i]["label"] = label
-        res[i]["default"] = (i == 0)
-    return res
-
-
-def pick_door(results):
-    """The winning row, or None if no door answered.
-
-    Reliability first (a door that answered 3 of 3 beats one that answered 1 of
-    3 however fast it was), then latency. The default door keeps the win unless
-    a challenger clears both margins."""
-    live = [r for r in results if r["ok"] and r["ms"] is not None]
-    if not live:
-        return None
-    live.sort(key=lambda r: (-r["ok"], r["ms"], not r["default"]))
-    win = live[0]
-    dft = next((r for r in live if r["default"]), None)
-    if dft is not None and win is not dft and win["ok"] == dft["ok"]:
-        gain = dft["ms"] - win["ms"]
-        if gain < DOOR_MARGIN_MS or gain < dft["ms"] * DOOR_MARGIN_PCT:
-            return dft                               # too close to be worth moving
-    return win
-
-
-def run_door_probe(chain="btc"):
-    """Measure this coin's doors and remember the answer. Safe to call twice."""
-    c = CHAINS.get(chain) or CHAIN_DEFS[chain]
-    doors = c.get("doors")
-    if not doors:
-        return None
-    try:
-        results = measure_doors(doors, c["port"])
-        winner = pick_door(results)
-    except Exception as e:                           # never let this kill startup
-        results, winner = [], None
-        try:
-            _verify_log("door probe failed: %r" % e)
-        except Exception:
-            pass
-    with _door_lock:
-        _door_state["results"] = results
-        _door_state["picked"] = winner
-        _door_state["host"] = winner["host"] if winner else None
-        _door_state["done"] = True
-    return winner
-
-
-def door_state():
-    with _door_lock:
-        return dict(_door_state)
-
-
-def resolve_host(chain, wait=0.0):
-    """The host to mine this coin to, right now.
-
-    🔴 The fail-safe is CHAINS[chain]["host"] — what v1.11.1 shipped. A coin with
-    no doors, a probe that has not finished, a probe that found nothing: all
-    three land there."""
-    c = CHAINS.get(chain) or CHAIN_DEFS[chain]
-    fallback = c["host"]
-    if not c.get("doors"):
-        return fallback
-    # ⭐ A failover pin outranks the launch measurement: it is where the engine
-    # is pointed RIGHT NOW, and nothing on screen may disagree with that.
-    # ⛔ Unreachable for a single-pool coin — the return just above already sent
-    # Bitcoin Cash and DigiByte home with their own host.
-    pin = door_state().get("pinned")
-    if pin and pin.get("chain") == chain:
-        return pin["host"]
-    if wait > 0:
-        end = time.perf_counter() + wait
-        while time.perf_counter() < end:
-            with _door_lock:
-                if _door_state["done"]:
-                    break
-            time.sleep(0.05)
-    st = door_state()
-    if st["done"] and st["host"]:
-        return st["host"]
-    return fallback
-
-
-def door_summary(chain="btc"):
-    """One short line for the UI: which door won and what both measured."""
-    st = door_state()
-    # ⭐ Same rule as resolve_host(): this line sits beside the endpoint on
-    # screen, so it must never name a pool the app has already left.
-    pin = st.get("pinned")
-    if pin and pin.get("chain") == chain:
-        if pin.get("from"):
-            return ("%s pool · the %s pool stopped answering"
-                    % (pin["label"], pin["from"]))
-        return "%s pool" % pin["label"]
-    if not st["done"]:
-        return "checking latency…"
-    rows = st["results"]
-    win = st["picked"]
-    if not win:
-        return "latency check failed · using the default pool"
-    others = ["%s %s" % (r["label"], ("%.0f ms" % r["ms"]) if r["ms"] is not None
-                         else "no answer")
-              for r in rows if r is not win]
-    tail = (" (%s)" % ", ".join(others)) if others else ""
-    return "%s · %.0f ms%s" % (win["label"], win["ms"], tail)
-
-
-# ── failing over to the other pool ────────────────────────────────────────────
-# The launch check picks a pool ONCE, and cpuminer-opt takes a single -o URL and
-# retries it forever. Until this, a pool that went down mid-session left the app
-# showing "● reconnecting…" and the user submitting nothing, silently, for as
-# long as they left it running. With two Bitcoin pools there is somewhere to go.
-#
-# ⛔ Bitcoin only, structurally: every function below starts from
-# CHAINS[chain]["doors"], and Bitcoin Cash and DigiByte carry no "doors" key at
-# all. There is no reachable failover path for a coin with one pool, and there
-# must not be — its only "other" endpoint would be another chain's.
-#
-# 🔴 A blip must never move anyone. The move needs BOTH 90 unbroken seconds of
-# failure — the same signal that puts "reconnecting…" on screen — AND no share
-# accepted inside that window. The caller then has to PROVE the other pool is
-# alive with probe_door() before anything is restarted.
-FAILOVER_AFTER_S     = 90.0   # unbroken seconds of failure before we look elsewhere
-FAILOVER_PROBE_TRIES = 2      # the launch probe times a pool; this only asks yes/no
-# ⛔ THE ANTI-PING-PONG CAP: at most this many automatic moves per Start.
-# Two pools, so two moves is the whole useful space — the first reaches the other
-# pool, the second returns to the original in case it recovered while the second
-# died. A third could only be the beginning of a loop: with both pools flapping
-# the app would restart the engine every 90 s forever, throwing away the work in
-# flight each time and never actually mining. At the cap the app says so once and
-# then behaves exactly as it did before this feature existed — it stays put and
-# lets the engine keep retrying. Only a USER Start clears the count.
-FAILOVER_MAX_SWITCHES = 2
-
-
-def other_door(chain, host):
-    """The pool to move to when `host` stops answering — (host, label) or None.
-
-    ⛔ None for a coin with no "doors" (Bitcoin Cash, DigiByte), and None for a
-    host that is not one of THIS coin's own pools, so a failover can never invent
-    an endpoint or reach another chain."""
-    c = CHAINS.get(chain) or CHAIN_DEFS.get(chain) or {}
-    doors = c.get("doors")
-    if not doors or len(doors) < 2:
-        return None
-    hosts = [h for h, _label in doors]
-    if host not in hosts:
-        return None
-    # With two pools this is simply "the other one". Written as the next one
-    # round so a third pool would rotate rather than need new code.
-    i = (hosts.index(host) + 1) % len(doors)
-    return (doors[i][0], doors[i][1])
-
-
-def door_label(chain, host):
-    """What the user calls this pool ("Asia", "US"). The host itself if unknown.
-
-    ⭐ On screen it is always a "pool"; "door" is our word, never theirs."""
-    c = CHAINS.get(chain) or CHAIN_DEFS.get(chain) or {}
-    for h, label in (c.get("doors") or ()):
-        if h == host:
-            return label
-    return host
-
-
-def failover_due(fail_since, last_accept, now, after=FAILOVER_AFTER_S):
-    """Has this pool been failing long enough to be worth leaving?
-
-    `fail_since` is when the current UNBROKEN run of failure began, and is None
-    the moment the engine shows any sign of talking to the pool again — so one
-    dropped line resets it and can never move anyone. `last_accept` is the last
-    accepted share (the Start time when there has not been one yet): a pool still
-    taking shares is not down, however noisy its log is."""
-    if fail_since is None:
-        return False
-    return (now - fail_since) >= after and (now - last_accept) >= after
-
-
-def failover_plan(chain, host, switches, fail_since, last_accept, now):
-    """Where to move, or None to stay put. Pure decision — no sockets, no UI.
-
-    🔴 The caller must still prove the answer is alive with probe_door() before
-    acting on it; moving to a second dead pool helps nobody."""
-    if switches >= FAILOVER_MAX_SWITCHES:
-        return None                       # ⛔ the cap: stay put and keep retrying
-    if not failover_due(fail_since, last_accept, now):
-        return None
-    return other_door(chain, host)
-
-
-def pin_door(chain, host, label, left=None):
-    """Mine this coin to this pool from now on, whatever the launch check said.
-
-    `left` is the label of the pool being abandoned, for the line on screen.
-    ⛔ Refuses a coin with no doors and refuses any host that is not one of that
-    coin's own pools — nothing here can point an address at another chain."""
-    c = CHAINS.get(chain) or CHAIN_DEFS.get(chain) or {}
-    doors = c.get("doors")
-    if not doors or host not in [h for h, _label in doors]:
-        return False
-    with _door_lock:
-        _door_state["pinned"] = {"chain": chain, "host": host,
-                                 "label": label, "from": left}
-    return True
 # CPU load slider: gentle by default. Full load makes a PC noticeably slower,
 # so 100% is opt-in via an explicit checkbox; without it the slider tops out
 # at the soft max.
@@ -522,6 +185,93 @@ CPU_PCT_HARD_MAX = 90      # v1.8: absolute cap — the miner never uses more, s
                           # stays usable and we shed only the top threads (little hashrate,
                           # lots of heat). There is no 100% option any more.
 CPU_PCT_DEFAULT = 25
+# ── starting with Windows ─────────────────────────────────────────────────────
+# Asked once, after the first accepted share. A yes writes ONE line into the user's own start-up
+# list (no administrator rights). Task Manager shows it under "Startup apps" and can switch it off.
+RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
+RUN_OFF_KEY = r"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run"    # Task Manager's own marks
+RUN_NAME = "SoloLuckMiner"
+RUN_LINE_MAX = 260            # Windows passes over a longer line in that list
+AUTOSTART_FLAG = "--autostart"
+AUTOSTART_WAIT_MS = 60000     # let Windows finish signing in first
+
+
+def by_windows():
+    """Did Windows start this copy, and not the user?"""
+    return AUTOSTART_FLAG in sys.argv
+
+
+def autostart_possible():
+    """Only the .exe: a source run has no file of its own to put in the list."""
+    return os.name == "nt" and bool(getattr(sys, "frozen", False))
+
+
+def autostart_line():
+    return '"%s" %s' % (sys.executable, AUTOSTART_FLAG)
+
+
+def autostart_on():
+    """Will Windows start the app at the next sign-in? What cannot be read counts as no."""
+    try:
+        import winreg
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_KEY) as k:
+            if not winreg.QueryValueEx(k, RUN_NAME)[0]:
+                return False
+    except (ImportError, OSError):
+        return False
+    try:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_OFF_KEY) as k:
+            return not winreg.QueryValueEx(k, RUN_NAME)[0][0] & 1      # an odd first byte: switched off in Task Manager
+    except (OSError, TypeError, IndexError):
+        return True                                                    # Task Manager never touched it
+
+
+def set_autostart(on):
+    """Write that line, or take it away. Returns what is true afterwards, never what was wished."""
+    try:
+        import winreg
+        with winreg.CreateKey(winreg.HKEY_CURRENT_USER, RUN_KEY) as k:
+            if not on:
+                winreg.DeleteValue(k, RUN_NAME)
+            elif len(autostart_line()) <= RUN_LINE_MAX:
+                winreg.SetValueEx(k, RUN_NAME, 0, winreg.REG_SZ, autostart_line())
+        with winreg.CreateKey(winreg.HKEY_CURRENT_USER, RUN_OFF_KEY) as k:
+            winreg.DeleteValue(k, RUN_NAME)                            # an old "off" would outlive a new yes
+    except (ImportError, OSError):
+        pass                      # refused, or not there: the next line tells
+    return autostart_on()
+
+
+# ── one copy when Windows starts it ───────────────────────────────────────────
+# Windows keeps such a name as long as a copy of the app that took it is running. Two copies the user
+# opens by hand still mine side by side, as before: that is how one PC mines two coins.
+_names = []
+
+
+def take_name(who):
+    try:
+        import ctypes
+        make = ctypes.WinDLL("kernel32").CreateMutexW
+        make.argtypes, make.restype = (ctypes.c_void_p, ctypes.c_int, ctypes.c_wchar_p), ctypes.c_void_p
+        _names.append(make(None, 0, "Local\\SoloLuckMiner." + who))    # never closed: it ends with the app
+    except (AttributeError, OSError):
+        pass                      # not Windows
+
+
+def name_taken(who):
+    try:
+        import ctypes
+        k = ctypes.WinDLL("kernel32", use_last_error=True)
+        k.OpenMutexW.argtypes, k.OpenMutexW.restype = (ctypes.c_uint32, ctypes.c_int, ctypes.c_wchar_p), ctypes.c_void_p
+        k.CloseHandle.argtypes = (ctypes.c_void_p,)
+        h = k.OpenMutexW(0x00100000, 0, "Local\\SoloLuckMiner." + who)    # SYNCHRONIZE: enough to see it
+        if h:
+            return bool(k.CloseHandle(h))
+        return ctypes.get_last_error() == 5       # may not be opened, so it is there: a copy that runs as administrator
+    except (AttributeError, OSError):
+        return False
+
+
 # ── pinned mining engine ──────────────────────────────────────────────────────
 # Exact release, exact bytes. The app never fetches "latest", never falls back
 # to another URL or version, and never executes an engine file whose SHA-256
@@ -1056,6 +806,7 @@ WIN_NATURAL_H = 900
 WIN_MIN_W = 520
 WIN_MIN_H = 420
 WIN_CHROME_H = 80          # title bar + taskbar allowance
+LOG_GIVES = 60             # so many px too short: the log box gets smaller, no scroll bar yet
 
 
 def window_geometry(screen_w, screen_h, natural_w=WIN_NATURAL_W, natural_h=WIN_NATURAL_H,
@@ -1359,7 +1110,8 @@ def check_for_update(current=APP_VERSION):
     {version,file,url,sha256} only if it is strictly newer than `current`,
     else None. Never raises (offline / blocked → None)."""
     try:
-        info = _http_get(LATEST_URL, want_json=True, timeout=15)
+        # started by Windows: said in this one question, so that we can count how many PCs come back
+        info = _http_get(LATEST_URL + ("?by=windows" if by_windows() else ""), want_json=True, timeout=15)
     except Exception:
         return None
     if not isinstance(info, dict) or "version" not in info:
@@ -1431,23 +1183,43 @@ def engine_dir():
 def _ps_run(command, timeout=15):
     """Run a short PowerShell command hidden, return stdout (Windows only)."""
     flags = getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000)
+    # UTF-8 both ways: with the PC's own code page a folder like C:\Users\José never compares equal
+    command = "try{[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false)}catch{}; " + command
     out = subprocess.run(["powershell", "-NoProfile", "-Command", command],
-                         capture_output=True, text=True, timeout=timeout,
+                         capture_output=True, encoding="utf-8", errors="replace", timeout=timeout,
                          creationflags=flags)
     return out.stdout or ""
 
 
+SHIELD_NOTE = "shielded.txt"   # beside the engine: which folder, which day
+SHIELD_OK = 77                 # the administrator's part ends with this once it has seen the rule in the list
+
+
+def shield_day():
+    """The day the app's own prompt shielded this engine folder, or "". Windows shows the list of
+    exclusions to administrators only, so the app keeps that itself. The rule names the folder:
+    one that was moved counts as new."""
+    try:
+        with open(os.path.join(engine_dir(), SHIELD_NOTE), encoding="utf-8") as f:
+            folder, day = f.read().splitlines()[:2]
+        return day if os.path.normcase(folder) == os.path.normcase(engine_dir()) else ""
+    except (OSError, ValueError):
+        return ""
+
+
 def av_exclusion_present():
-    """Is the engine folder already a Windows Defender path-exclusion?
-    True / False on Windows; None when we can't tell (not Windows, no Defender,
-    query blocked) — callers hide the UI on None rather than nag."""
+    """Does Windows Defender's list name the engine folder? None when there is nothing to ask (not
+    Windows, no Defender, no answer) — callers hide the UI on None rather than nag.
+    🔴 False does NOT mean "not shielded": without administrator rights Windows hides the list and
+    answers with a sentence in its own language. See shield_day()."""
     if os.name != "nt":
         return None
     try:
         d = os.path.normcase(os.path.normpath(engine_dir()))
-        paths = [os.path.normcase(os.path.normpath(p.strip()))
-                 for p in _ps_run("(Get-MpPreference).ExclusionPath").splitlines() if p.strip()]
-        return d in paths
+        said = _ps_run("$p=Get-MpPreference; if($p){'ok'}; $p.ExclusionPath").splitlines()
+        if not said or said[0].strip() != "ok":
+            return None
+        return d in [os.path.normcase(os.path.normpath(p.strip())) for p in said[1:] if p.strip()]
     except Exception:
         return None
 
@@ -1480,16 +1252,22 @@ def add_av_exclusion():
         inner = ("Add-MpPreference -ExclusionPath '%s'; "
                  "Add-MpPreference -ExclusionProcess '%s\\cpuminer-*.exe'; "
                  "$m=Join-Path $env:ProgramFiles 'Windows Defender\\MpCmdRun.exe'; "
-                 "if(Test-Path $m){ & $m -Restore -Path '%s' 2>$null }" % (d, d, d))
+                 "if(Test-Path $m){ & $m -Restore -Path '%s' 2>$null }; "
+                 # only here can the list be read: did it work?
+                 "if(@((Get-MpPreference).ExclusionPath) -contains '%s'){exit %d}; exit 1" % (d, d, d, d, SHIELD_OK))
         b64 = base64.b64encode(inner.encode("utf-16-le")).decode()
         # non-elevated launcher raises the ONE UAC prompt and waits for the child
-        outer = ("try{ Start-Process powershell -Verb RunAs -Wait -WindowStyle Hidden "
-                 "-ArgumentList @('-NoProfile','-EncodedCommand','%s'); exit 0 }"
+        outer = ("try{ $p=Start-Process powershell -Verb RunAs -Wait -PassThru -WindowStyle Hidden "
+                 "-ArgumentList @('-NoProfile','-EncodedCommand','%s'); exit $p.ExitCode }"
                  "catch{ exit 1 }" % b64)
         flags = getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000)
         r = subprocess.run(["powershell", "-NoProfile", "-Command", outer],
                            timeout=180, creationflags=flags)
-        return r.returncode == 0 and av_exclusion_present() is True
+        if r.returncode != SHIELD_OK:
+            return False
+        with open(os.path.join(engine_dir(), SHIELD_NOTE), "w", encoding="utf-8") as f:
+            f.write("%s\n%s\n" % (engine_dir(), time.strftime("%Y-%m-%d")))
+        return True
     except Exception:
         return False
 
@@ -1500,7 +1278,7 @@ def _shield_engine_folder(report=lambda s: None):
     this tells Defender to skip the engine folder and cpuminer programs within it. Best-effort: if it's already
     excluded we do nothing, and if the user declines the prompt we still try the
     download (the engine may then be blocked, and the UI offers 'Shield it' + retry)."""
-    if os.name != "nt":
+    if os.name != "nt" or by_windows():          # no administrator prompt out of nowhere at sign-in
         return
     try:
         if av_exclusion_present():
@@ -1512,7 +1290,7 @@ def _shield_engine_folder(report=lambda s: None):
         if add_av_exclusion():
             report("Engine folder shielded — the fast engine won't be quarantined.")
         else:
-            report("Not shielded (you can click ‘Shield it’ later). Continuing…")
+            report("Windows did not confirm that (you can click ‘Shield it’ later). Continuing…")
     except Exception:
         pass
 
@@ -1733,15 +1511,11 @@ class MinerApp:
         self._start_ts = 0
         self._saw_hash = False
         self._fellback = False          # one automatic retry on the sse2 build per session
-        # ── automatic pool failover (Bitcoin only; see failover_plan) ──
-        self._fo_fail_since = None      # start of the current unbroken failure run
-        self._fo_last_accept = 0.0      # last accepted share; re-seeded every Start
-        self._fo_switches = 0           # ⛔ automatic moves since the USER pressed Start
-        self._fo_probing = False        # one failover probe in flight at a time
-        self._fo_capped = False         # the "staying put" line is said once per outage
-        self._cur_worker = ""           # the worker name THIS run is mining as
-        self._cur_pct = 0               # the CPU load THIS run was started with
-        self._user_engine_choice = None  # remembered answer for an unverified user engine
+        # remembered answer for an unverified user engine; when Windows starts the app nobody is asked: no
+        self._user_engine_choice = False if by_windows() else None
+        self._quiet = False             # this run was started by Windows: no dialogs
+        self._asked_autostart = False   # the start-up question has its answer
+        self._asking = False            # it was put in this run
         self._cur_addr = ""
         self._spec = cpu_spec()
         self.meter_src = CpuMeter()
@@ -1772,7 +1546,6 @@ class MinerApp:
         self.root.after(200, self._pump)
         threading.Thread(target=self._init_engine, daemon=True).start()
         threading.Thread(target=self._check_update, daemon=True).start()
-        threading.Thread(target=self._door_run, daemon=True).start()
 
     # ---------- scrollable host ----------
     def _build_scroll_host(self):
@@ -1808,12 +1581,13 @@ class MinerApp:
 
     def _on_canvas_resize(self, event):
         """Content always spans the canvas width; when it is shorter than the
-        window it is stretched so the background does not end mid-page."""
+        window it is stretched so the background does not end mid-page, and when
+        the window is only a little too short the log box gives way."""
         try:
             self.canvas.itemconfigure(self._body_id, width=event.width)
             need = self.body.winfo_reqheight()
             self.canvas.itemconfigure(self._body_id,
-                                      height=max(need, event.height))
+                                      height=need if need > event.height + LOG_GIVES else event.height)
         except Exception:
             pass
         self._sync_scrollregion()
@@ -1957,17 +1731,26 @@ class MinerApp:
         tk.Label(inner, text="Capped at 90% — the top threads add heat, not hashrate.",
                  bg=CARD, fg=MUTED, font=("Segoe UI", 8), anchor="w",
                  justify="left", wraplength=520).pack(anchor="w", padx=(118, 0))
+        self.auto_var = tk.IntVar(value=int(autostart_on()))
+        if autostart_possible():
+            if self.auto_var.get():
+                set_autostart(True)     # an update is a new file, and files get moved: point Windows at this one
+            tk.Checkbutton(inner, text="Start with Windows and mine by itself", variable=self.auto_var,
+                           command=self._on_autostart, bg=CARD, fg=FG, selectcolor=BG, activebackground=CARD,
+                           activeforeground=FG, bd=0, highlightthickness=0, cursor="hand2",
+                           font=("Segoe UI", 9)).pack(anchor="w", padx=(114, 0), pady=(3, 0))
         # Antivirus shield (Windows only): a quarantined fast engine silently drops
         # you to the slow baseline build — the single biggest hashrate loss — so offer
         # to exclude the engine folder from Windows Defender.
         self.av_frame = tk.Frame(inner, bg=CARD)
         self.av_frame.pack(anchor="w", padx=(118, 0), pady=(3, 0))
+        # 400 fits next to a scroll bar. The button stands under it: beside it larger letters push it out
         self.av_lbl = tk.Label(self.av_frame, text="", bg=CARD, fg=MUTED,
-                               font=("Segoe UI", 8), anchor="w", justify="left", wraplength=430)
-        self.av_lbl.pack(side="left")
+                               font=("Segoe UI", 8), anchor="w", justify="left", wraplength=400)
+        self.av_lbl.pack(anchor="w")
         self.av_btn = tk.Label(self.av_frame, text="", fg=ORANGE, bg=CARD, cursor="hand2",
                                font=("Segoe UI", 8, "underline"))
-        self.av_btn.pack(side="left", padx=(6, 0))
+        self.av_btn.pack(anchor="w")
         self.av_btn.bind("<Button-1>", lambda _e: self._shield_av())
         self._refresh_av_ui()
         self._on_pct()
@@ -2055,7 +1838,8 @@ class MinerApp:
         self.log.configure(state="disabled")
 
         foot = tk.Frame(self.body, bg=BG)
-        foot.pack(fill="x", padx=16, pady=(4, 10))
+        # placed before the log: where room is short the log loses it, not this line
+        foot.pack(fill="x", side="bottom", before=logf, padx=16, pady=(4, 10))
         # short form: at 600 px the long version string pushed "What's new" off
         tk.Label(foot, text="v%s · engine %s" % (APP_VERSION, ENGINE_VERSION),
                  fg=MUTED, bg=BG, font=("Segoe UI", 8)).pack(side="left")
@@ -2194,15 +1978,9 @@ class MinerApp:
         c = CHAINS[key]
         self.root.title("%s %s v%s · engine cpuminer-opt %s"
                         % (APP_NAME, c["name"], APP_VERSION, ENGINE_VERSION))
-        # ⭐ Bitcoin has two doors, so the endpoint on screen is the one the
-        # latency check picked — not the static default. The other coins have
-        # one pool each and read exactly as they always did.
-        host = resolve_host(key)
-        self.head_lbl.config(text="Miner — CPU solo mining %s to %s" % (c["name"], host))
-        self.pool_lbl.config(text="stratum+tcp://%s:%s" % (host, c["port"]))
-        self.pool_hint.config(
-            text=(c["hint"] + "  ·  " + door_summary(key)) if c.get("doors")
-                 else c["hint"])
+        self.head_lbl.config(text="Miner — CPU solo mining %s to %s" % (c["name"], c["host"]))
+        self.pool_lbl.config(text="stratum+tcp://%s:%s" % (c["host"], c["port"]))
+        self.pool_hint.config(text=c["hint"])
         self.addr_lbl.config(text=c["addr_label"])
         for base, lbl in self._stat_titles:
             lbl.config(text="%s · %s" % (base, c["ticker"]))
@@ -2362,13 +2140,62 @@ class MinerApp:
         self.stop(user=False)
         self._logln("Applying update — restarting into the new version…", GREEN)
         try:
-            subprocess.Popen([self._update_path],
+            subprocess.Popen([self._update_path] + ([AUTOSTART_FLAG] if by_windows() else []),
                              cwd=os.path.dirname(self._update_path) or None)
             self.root.after(400, self.on_close)
         except Exception as e:
             self.update_btn.config(state="normal", text="Update now")
             messagebox.showerror(APP_NAME, "Couldn't launch the update:\n%s\n\n"
                                  "Download it from sololuck.io/setup." % e)
+
+    # ---------- starting with Windows ----------
+    def _on_autostart(self):
+        """The box always ends up showing what Windows really has. Using it is an answer too."""
+        want = bool(self.auto_var.get())
+        self.auto_var.set(int(set_autostart(want)))
+        if bool(self.auto_var.get()) != want:
+            self._logln("Windows did not accept that. The start with Windows stays %s."
+                        % ("on" if self.auto_var.get() else "off"), ORANGE)
+        self._answered()
+
+    def _answered(self):
+        self._asked_autostart = True
+        self._save_app_cfg()
+
+    def _first_share(self):
+        """The one question, at the moment the user has seen it work. Never when Windows started the app."""
+        if self._asked_autostart or self._asking or by_windows() or not autostart_possible():
+            return
+        self._asking = True
+        if self.auto_var.get():
+            self._answered()                          # already on: that was the answer
+        elif self._save_app_cfg():                    # settings that cannot be kept would ask at every start
+            self.root.after(0, self._ask_autostart)   # not from here: an open question would hold up the output
+
+    def _ask_autostart(self):
+        yes = messagebox.askyesno(APP_NAME,
+            "Your first share is in: this PC is mining.\n\n"
+            "Shall it mine by itself every time Windows starts? It keeps the CPU load you have "
+            "set (%d%% now). That costs some electricity and pays nothing unless this PC finds a "
+            "block. You can take the tick out at any time." % self.pct_var.get())
+        if yes:
+            self.auto_var.set(1)
+            self._on_autostart()
+        self._answered()
+
+    def start_by_windows(self, tries=20):
+        """Windows started the app: mine with the saved address and load. Without a valid address or a checked
+        engine the window just waits in the taskbar."""
+        if name_taken("hand"):      # the user has opened the app as well: one copy is enough
+            self.on_close()
+        elif self._start_ts or not self.auto_var.get():
+            return                  # the user was faster: pressed Start already, or took the tick out
+        elif not validate_for_chain(self._chain(), self.addr_var.get().strip())[0]:
+            return
+        elif self.engine_ready:
+            self.start(quiet=True)
+        elif tries > 1:             # the engine is still being checked or fetched
+            self.root.after(30000, lambda: self.start_by_windows(tries - 1))
 
     # ---------- CPU load slider ----------
     def _on_pct(self, _value=None):
@@ -2387,19 +2214,23 @@ class MinerApp:
 
     # ---------- antivirus shield ----------
     def _refresh_av_ui(self):
-        """Show the shield row only on Windows, and only nag when not yet excluded."""
-        present = av_exclusion_present()
+        """Show the shield row only on Windows. It never claims what Windows hides from the app."""
+        day = shield_day()
+        present = True if day else av_exclusion_present()
         if present is None:                 # not Windows / can't tell → hide entirely
             self.av_frame.pack_forget()
             return
-        if present:
+        if day:                             # true on any day after, also when the rule was taken out again
+            self.av_lbl.config(text="🛡 Shielded from Windows Defender on %s ✓" % day, fg=GREEN)
+            self.av_btn.config(text="Shield it again")
+        elif present:
             self.av_lbl.config(text="🛡 Mining engine is shielded from antivirus ✓", fg=GREEN)
             self.av_btn.config(text="")
         else:
             self.av_lbl.config(
                 text="🛡 Shield the engine so antivirus can't quarantine it (keeps you on "
                      "the fast build). Real-time protection stays ON — only this folder "
-                     "is excluded. No need to turn anything off.", fg=ORANGE)
+                     "is excluded. Done already? Once more does no harm.", fg=ORANGE)
             self.av_btn.config(text="Shield it")
 
     def _shield_av(self):
@@ -2421,9 +2252,9 @@ class MinerApp:
             self._logln("Shielded ✓ — the fast engine won't be quarantined. If you were on "
                         "the slow build, click Stop then Start to pick up the fast one.", GREEN)
         else:
-            self._logln("Couldn't add the exclusion (prompt declined?). In Windows Security → "
-                        "Virus & threat protection → Manage settings → Exclusions, add this "
-                        "folder:\n%s" % engine_dir(), ORANGE)
+            self._logln("Windows did not confirm the exclusion (was the prompt declined?). In Windows "
+                        "Security → Virus & threat protection → Manage settings → Exclusions you can "
+                        "look, and add this folder yourself:\n%s" % engine_dir(), ORANGE)
         self._refresh_av_ui()
 
     def _logln(self, text, color=None):
@@ -2438,52 +2269,6 @@ class MinerApp:
         if int(self.log.index("end-1c").split(".")[0]) > 600:
             self.log.delete("1.0", "200.0")
         self.log.configure(state="disabled")
-
-    # ---------- which Bitcoin door is closest (off the UI thread) ----------
-    def _door_run(self):
-        """Measure the Bitcoin doors once at launch and hand the answer to the
-        UI thread. ⛔ Never touches a widget from here."""
-        try:
-            run_door_probe("btc")
-        except Exception:
-            pass                       # run_door_probe already fails safe
-        try:
-            self.q.put(("__DOORS__", door_state()))
-        except Exception:
-            pass
-
-    def _on_door_result(self, st):
-        self._apply_chain_labels()     # repaint with the door that won
-        win = st.get("picked")
-        if st.get("results"):
-            self._logln("Latency check — SoloLuck has two Bitcoin pools:", MUTED)
-        for r in st.get("results") or []:
-            self._logln("  %-8s %-24s %s" % (
-                r["label"], r["host"],
-                ("%.0f ms" % r["ms"]) if r["ms"] is not None
-                else ("no answer" + ((" — " + r["err"]) if r["err"] else ""))),
-                MUTED)
-        # ⛔ Chain-neutral wording: the user may be sitting on Bitcoin Cash when
-        # this lands, and they are not mining Bitcoin anywhere.
-        if win:
-            # ⛔ Never print "the faster of the two" directly above two numbers
-            # that say otherwise. When hysteresis keeps the default door, the
-            # line has to say that is what happened.
-            quicker = [r for r in (st.get("results") or [])
-                       if r is not win and r["ms"] is not None
-                       and win["ms"] is not None and r["ms"] < win["ms"]]
-            if quicker:
-                q = min(quicker, key=lambda r: r["ms"])
-                self._logln("Bitcoin will mine to the %s pool (%s) — %s answered "
-                            "%.0f ms quicker, too little to be worth moving for."
-                            % (win["label"], win["host"], q["label"],
-                               win["ms"] - q["ms"]), MUTED)
-            else:
-                self._logln("Bitcoin will mine to the %s pool (%s) — the quickest "
-                            "to answer." % (win["label"], win["host"]), MUTED)
-        elif st.get("results"):
-            self._logln("Neither Bitcoin pool answered the latency check — Bitcoin "
-                        "will use %s." % CHAINS["btc"]["host"], MUTED)
 
     # ---------- engine resolution (off the UI thread) ----------
     def _engine_ok(self, path, why):
@@ -2617,6 +2402,7 @@ class MinerApp:
                 c = {}
         except Exception:
             c = {}
+        self._asked_autostart = bool(c.get("asked_autostart"))
         self._migrate_legacy_cfg(c)
         # 🔴 clamped to what this build offers: a config naming a gated-off coin
         # selects Bitcoin, it does not resurrect the coin.
@@ -2643,16 +2429,25 @@ class MinerApp:
         # the confusion the per-coin boundary exists to prevent.
         self._ui_chain = None
         self._on_chain()
+        if c and "asked_autostart" not in c and "btc" in CHAINS:      # settings of 1.11.5 or older, seen for the first time
+            self._logln("SoloLuck's second Bitcoin pool closed in October 2026. The app no longer offers it: "
+                        "Bitcoin mines to %s." % CHAINS["btc"]["host"], MUTED)
+            self._save_app_cfg()
 
     def _save_cfg(self):
-        """The shared file carries NO coin state — only which coin was last used
-        and the machine-wide CPU load."""
         self._write_chain_cfg(self._chain())
+        self._save_app_cfg()
+
+    def _save_app_cfg(self):
+        """The shared file carries NO coin's address: which coin was last used, the machine-wide CPU load and
+        whether the start-up question has its answer. True = it is on the disk."""
         try:
             with open(APP_CFG_PATH, "w") as f:
-                json.dump({"chain": self._chain(), "cpu_pct": self.pct_var.get()}, f)
+                json.dump({"chain": self._chain(), "cpu_pct": self.pct_var.get(),
+                           "asked_autostart": self._asked_autostart}, f)
+            return True
         except Exception:
-            pass
+            return False
 
     # ---------- mining control ----------
     def _resolve_start_engine(self):
@@ -2673,15 +2468,11 @@ class MinerApp:
                 return up
         return self.engine_path or find_local_engine()
 
-    def start(self, failover=False):
-        """Launch the engine.
-
-        ⭐ `failover` marks the restart the automatic pool switch performs: the
-        CPU load this run was started with is re-used rather than re-read, and
-        the move count survives so the cap can bite. ⛔ The Start button never
-        passes it — tkinter calls a button command with no arguments."""
+    def start(self, quiet=False):
+        """Launch the engine. quiet: Windows started the app, so trouble goes to the log and never opens a dialog."""
         if self.proc:
             return
+        self._quiet = quiet
         addr = self.addr_var.get().strip()
         worker = re.sub(r"[^A-Za-z0-9_-]", "", self.worker_var.get().strip())
         chain = self._chain()
@@ -2691,20 +2482,11 @@ class MinerApp:
         if chain not in CHAINS or not chain_enabled(chain):
             messagebox.showinfo(APP_NAME, CHAIN_DISABLED_WHY)
             return
-        # per coin, never typed. For Bitcoin this is whichever door the launch
-        # latency check picked; wait briefly if it is somehow still running, then
-        # fall back to the default host rather than make the user wait.
-        host, port = resolve_host(chain, wait=3.0), CHAINS[chain]["port"]
+        host, port = CHAINS[chain]["host"], CHAINS[chain]["port"]      # per coin, never typed
         self._on_pct()  # sync the label with the current slider value
         # the load is hard-capped at 90% — clamp here too so nothing (a stale cfg,
         # a stray value) can ever push the miner above the cap.
         eff_pct = min(self.pct_var.get(), CPU_PCT_HARD_MAX)
-        # ⭐ An automatic pool switch is not a user Start: it re-uses the load
-        # this run began with, so a slider moved since — which does nothing until
-        # the next Start — cannot change the machine's load behind the user's back.
-        if failover and self._cur_pct:
-            eff_pct = self._cur_pct
-        self._cur_pct = eff_pct
         threads = str(threads_for(eff_pct, self._ncpu))
 
         ok, detail, user_addr = validate_for_chain(chain, addr)
@@ -2750,16 +2532,6 @@ class MinerApp:
         self._saw_hash = False
         self._start_ts = time.time()
         self._cur_addr = addr
-        self._cur_worker = worker
-        # ── the failover window for this run ──
-        # 🔴 The move count is cleared by a USER Start and by nothing else. If it
-        # were reset unconditionally here the cap could never bite, because every
-        # automatic switch comes back through this same function.
-        self._fo_fail_since = None
-        self._fo_last_accept = self._start_ts   # "no share yet", not "never"
-        if not failover:
-            self._fo_switches = 0
-            self._fo_capped = False
         self._save_cfg()
         note = CHAINS[chain].get("start_note")
         if note:
@@ -2777,16 +2549,14 @@ class MinerApp:
                 stdin=subprocess.DEVNULL, text=True, bufsize=1,
                 universal_newlines=True, creationflags=creationflags,
                 cwd=app_dir())
-        except OSError as e:
-            self.proc = None
-            if isinstance(e, FileNotFoundError) or getattr(e, "winerror", None) in (2, 225, 226):
-                messagebox.showerror(APP_NAME, _engine_missing_msg())
-            else:
-                messagebox.showerror(APP_NAME, "Couldn't launch the miner:\n%s" % e)
-            return
         except Exception as e:
             self.proc = None
-            messagebox.showerror(APP_NAME, "Couldn't launch the miner:\n%s" % e)
+            gone = isinstance(e, FileNotFoundError) or getattr(e, "winerror", None) in (2, 225, 226)
+            why = _engine_missing_msg() if gone else "Couldn't launch the miner:\n%s" % e
+            if quiet:
+                self._logln(why, RED)
+            else:
+                messagebox.showerror(APP_NAME, why)
             return
 
         self.reader = threading.Thread(target=self._read_output, args=(self.proc,), daemon=True)
@@ -2854,10 +2624,6 @@ class MinerApp:
         if now - self._last_meter_ts >= 1.0:   # CPU% needs a ~1s delta window
             self._last_meter_ts = now
             self._update_meter()
-        try:
-            self._failover_tick()
-        except Exception:
-            pass          # ⛔ failover is an extra — it never breaks the pump
         self.root.after(200, self._pump)
 
     def _handle_event(self, item):
@@ -2879,6 +2645,8 @@ class MinerApp:
                 fg=MUTED)
             self._logln("Engine ready: %s%s [%s]"
                         % (name, (" — " + tier) if tier else "", why), MUTED)
+            if shield_day():                # perhaps shielded just now, before the download
+                self._refresh_av_ui()
         elif kind == "__ENGMSG__":
             self.engine_lbl.config(text=item[1], fg=MUTED)
             self._logln(item[1], MUTED)
@@ -2892,10 +2660,6 @@ class MinerApp:
             threading.Thread(target=self._init_engine, daemon=True).start()
         elif kind == "__SHIELD__":
             self._on_shield_result(item[1])
-        elif kind == "__DOORS__":
-            self._on_door_result(item[1])
-        elif kind == "__FAILOVER__":
-            self._on_failover_result(item[1], item[2], item[3], item[4], item[5])
         elif kind == "__VERIFY__":
             self._on_verify_result(item[1])
         elif kind == "__NOUPD__":
@@ -2951,129 +2715,11 @@ class MinerApp:
         self.stop(user=False)
         self._logln("That engine build crashed right away — your CPU may not support it. "
                     "Retrying with the baseline SSE2 build (works on any 64-bit CPU)…", ORANGE)
-        self.start()
+        self.start(self._quiet)
         return True
 
-    # ---------- automatic pool failover (Bitcoin only) ----------
-    def _failover_tick(self):
-        """Once per pump: has the pool we are on been dead long enough to leave?
-
-        ⛔ Decides nothing itself — failover_plan() is the whole rule, and it
-        returns None for any coin with one pool. Everything here is guards, and
-        the caller wraps it so a failure costs nothing."""
-        if self.proc is None:
-            self._fo_fail_since = None     # not mining — nothing to fail over
-            return
-        if self._fo_fail_since is None or self._fo_probing:
-            return                         # healthy, or a probe already deciding
-        now = time.time()
-        chain = self._chain()
-        host = resolve_host(chain)
-        target = failover_plan(chain, host, self._fo_switches,
-                               self._fo_fail_since, self._fo_last_accept, now)
-        if target is None:
-            # ⭐ At the cap, say so ONCE and then behave exactly like a build with
-            # no failover at all: stay put and let the engine keep retrying.
-            # (A coin with one pool lands here silently — switches is still 0.)
-            if (not self._fo_capped and self._fo_switches >= FAILOVER_MAX_SWITCHES
-                    and failover_due(self._fo_fail_since, self._fo_last_accept, now)):
-                self._fo_capped = True
-                self._logln("Both SoloLuck pools have stopped answering. The app has "
-                            "already moved %d times, so it will stay on the %s pool "
-                            "and keep retrying rather than switch back and forth."
-                            % (self._fo_switches, door_label(chain, host)), MUTED)
-            return
-        to_host, to_label = target
-        self._fo_probing = True
-        self._logln("The %s pool has not answered for %d seconds — checking whether "
-                    "the %s pool is up…"
-                    % (door_label(chain, host), int(FAILOVER_AFTER_S), to_label),
-                    ORANGE)
-        self.status_lbl.config(
-            text="● %s pool not answering — checking the %s pool… · %s"
-                 % (door_label(chain, host), to_label, CHAINS[chain]["name"]),
-            fg=ORANGE)
-        threading.Thread(target=self._failover_probe,
-                         args=(chain, host, to_host, to_label), daemon=True).start()
-
-    def _failover_probe(self, chain, from_host, to_host, to_label):
-        """Prove the other pool is alive before anyone moves to it.
-
-        ⛔ Off the UI thread, and it touches NO widget — tkinter is not thread
-        safe, so the whole answer travels back through the queue."""
-        ok = False
-        try:
-            r = probe_door(to_host, CHAINS[chain]["port"],
-                           attempts=FAILOVER_PROBE_TRIES)
-            ok = bool(r.get("ok"))
-        except Exception:
-            ok = False                     # probe_door does not raise; belt and braces
-        try:
-            self.q.put(("__FAILOVER__", chain, from_host, to_host, to_label, ok))
-        except Exception:
-            pass
-
-    def _on_failover_result(self, chain, from_host, to_host, to_label, ok):
-        """The move itself, back on the UI thread.
-
-        🔴 Fail safe in every direction: anything unexpected here leaves the
-        miner running exactly as it would have without failover."""
-        self._fo_probing = False
-        try:
-            if self.proc is None or chain != self._chain():
-                return                     # stopped or switched coin while probing
-            from_label = door_label(chain, from_host)
-            if not ok:
-                # ⛔ Not a switch, so it does NOT spend one of the two moves — but
-                # the clock restarts, so the next look is another 90 s away rather
-                # than every 200 ms. Both pools down settles into one cheap probe
-                # every 90 s, and moves the moment one of them answers again.
-                self._fo_fail_since = time.time()
-                self._logln("The %s pool is not answering either — staying on the %s "
-                            "pool. The engine keeps retrying, and the app will move "
-                            "as soon as the %s pool is back."
-                            % (to_label, from_label, to_label), MUTED)
-                return
-            # 🔴 The SAME address and worker, proven — not merely the same boxes.
-            # Both stay editable while mining, and a payout address changed
-            # mid-run must never be picked up by a restart the user did not ask
-            # for: a solved block would pay somewhere they did not choose.
-            ok_addr, _detail, user_addr = validate_for_chain(
-                chain, self.addr_var.get().strip())
-            worker = re.sub(r"[^A-Za-z0-9_-]", "", self.worker_var.get().strip())
-            if not ok_addr or user_addr != self._cur_addr or worker != self._cur_worker:
-                self._fo_fail_since = time.time()
-                self._logln("The %s pool is not answering, but the payout address or "
-                            "worker name on screen has been edited since mining "
-                            "started — not switching pool. Stop and start again to "
-                            "use the new details." % from_label, ORANGE)
-                return
-            if not pin_door(chain, to_host, to_label, left=from_label):
-                return                     # not one of this coin's pools — never move
-            self._fo_switches += 1
-            self._fo_fail_since = None
-            self._logln("The %s pool stopped answering for %ds — moving to the %s pool."
-                        % (from_label, int(FAILOVER_AFTER_S), to_label), ORANGE)
-            # ⭐ The screen follows the pin BEFORE the restart, so the endpoint on
-            # display is never one the app is not mining to.
-            self._apply_chain_labels()
-            # ⭐ Restart through start(): the same address, the same worker, the
-            # same thread count and the same per-coin state, all guaranteed by the
-            # code that already guarantees them. The only thing that changed is the
-            # host start() reads back out of resolve_host().
-            self.stop(user=False)
-            self.start(failover=True)
-            if self.proc is not None:
-                self.status_lbl.config(text="● moved to the %s pool · %s"
-                                       % (to_label, CHAINS[chain]["name"]), fg=ORANGE)
-        except Exception as e:
-            try:
-                self._logln("Automatic pool switch failed (%s) — carrying on." % e,
-                            MUTED)
-            except Exception:
-                pass
-
     def _handle_line(self, line):
+        line = _ANSI_RE.sub("", line)           # the log box would show the engine's colour codes as text
         low = line.lower()
         color = None
         state = classify_line(line)
@@ -3093,28 +2739,12 @@ class MinerApp:
         elif state == "live":
             self.status_lbl.config(text="● mining · %s" % name, fg=GREEN)
 
-        # ⭐ Failover bookkeeping tracks EXACTLY what the status line above says:
-        # the failure run starts when the screen turns to "reconnecting…" and
-        # ends the moment anything shows the engine talking to the pool again —
-        # so what the user is told matches what the app is measuring.
-        # ⛔ Never let this throw: a miscounted timer must not cost a log line.
-        try:
-            if got_accept:
-                self._fo_last_accept = time.time()
-                self._fo_fail_since = None
-                self._fo_capped = False      # a fresh outage may be explained again
-            elif state == "fail":
-                if self._fo_fail_since is None:
-                    self._fo_fail_since = time.time()
-            elif state == "live" or got_reject:
-                self._fo_fail_since = None   # a rejected share still proves a live pool
-        except Exception:
-            pass
-
         if counts is not None:
             self.accepted, self.rejected = counts
             self.acc_lbl.config(text=str(self.accepted))
             self.rej_lbl.config(text=str(self.rejected))
+        if got_accept:
+            self._first_share()
         # ⛔ only offered for a coin that actually HAS a per-worker stats page —
         # never a link that would show one chain's address on another's page.
         if (self.accepted > 0 and self._cur_addr and CHAINS[self._chain()].get("stats_url")
@@ -3148,6 +2778,7 @@ def _selftest():
         w("features: %s" % cpu_features())
         w("preferred: %s" % preferred_builds())
         w("engine_dir: %s" % engine_dir())
+        w("start-up line: %s" % autostart_line())
         eng = ensure_engine(lambda s: w("  " + s))
         w("engine: %s" % eng)
         if not eng:
@@ -3166,7 +2797,7 @@ def _selftest():
         w("error: %r" % e)
         w("RESULT: FAIL")
     try:
-        open(out, "w").write("\n".join(lines) + "\n")
+        open(out, "w", encoding="utf-8").write("\n".join(lines) + "\n")
     except Exception:
         pass
 
@@ -3185,22 +2816,17 @@ def _minetest(seconds, addr, threads):
     if not chain_enabled(CHAIN):
         w("%s is gated off in this build — refusing to mine" % CHAIN_DEF["name"])
         w("RESULT: FAIL")
-        open(out, "w").write("\n".join(log) + "\n"); return
+        open(out, "w", encoding="utf-8").write("\n".join(log) + "\n"); return
     if not validate_for_chain(CHAIN, addr or "")[0]:
         w("bad or missing %s address %r" % (CHAIN_DEF["ticker"], addr)); w("RESULT: FAIL")
-        open(out, "w").write("\n".join(log) + "\n"); return
-    if CHAIN_DEF.get("doors"):
-        threading.Thread(target=run_door_probe, args=(CHAIN,), daemon=True).start()
+        open(out, "w", encoding="utf-8").write("\n".join(log) + "\n"); return
     try:
         eng = ensure_engine(lambda s: w(s))
     except Exception as e:
         w("engine error: %r" % e); w("RESULT: FAIL")
-        open(out, "w").write("\n".join(log) + "\n"); return
+        open(out, "w", encoding="utf-8").write("\n".join(log) + "\n"); return
     w("engine: %s" % eng)
-    _mt_host = resolve_host(CHAIN, wait=20.0)
-    if CHAIN_DEF.get("doors"):
-        w("pool: %s" % door_summary(CHAIN))
-    url = "stratum+tcp://%s:%s" % (_mt_host, CHAIN_DEF["port"])
+    url = "stratum+tcp://%s:%s" % (CHAIN_DEF["host"], CHAIN_DEF["port"])
     cmd = [eng, "-a", ALGO, "-o", url, "-u", "%s.%s" % (addr, "bundletest"),
            "-p", stratum_password(CHAIN), "-t", str(threads)]
     w("cmd: %s" % " ".join(cmd))
@@ -3211,7 +2837,7 @@ def _minetest(seconds, addr, threads):
                              text=True, bufsize=1, creationflags=flags)
     except Exception as e:
         w("launch error: %r" % e); w("RESULT: FAIL")
-        open(out, "w").write("\n".join(log) + "\n"); return
+        open(out, "w", encoding="utf-8").write("\n".join(log) + "\n"); return
     threading.Thread(target=lambda: [captured.append(l.rstrip()) for l in p.stdout], daemon=True).start()
     end = time.time() + seconds
     while time.time() < end and p.poll() is None:
@@ -3234,7 +2860,7 @@ def _minetest(seconds, addr, threads):
     w("--- shares judged by the pool: accepted=%d rejected=%d" % (acc, rej))
     w("RESULT: %s" % ("PASS — mining live to the pool" if (connected and (gotwork or hashing)) else "FAIL"))
     try:
-        open(out, "w").write("\n".join(log) + "\n")
+        open(out, "w", encoding="utf-8").write("\n".join(log) + "\n")
     except Exception:
         pass
 
@@ -3276,50 +2902,9 @@ def _cpuinfo():
         w("ERROR: %s" % traceback.format_exc())
         w("RESULT: FAIL")
     try:
-        open(out, "w").write("\n".join(lines) + "\n")
+        open(out, "w", encoding="utf-8").write("\n".join(lines) + "\n")
     except Exception:
         pass
-
-
-def _doors():
-    """Run the latency check and report it. For support: "run this and send me
-    the file" answers "which server should I be on?" in one line.
-
-    🔴 Writes to a FILE as well as stdout. The shipped build is --noconsole, so
-    it has no stdout at all — a print-only diagnostic is invisible in exactly
-    the build a user would run it from. --selftest and --minetest write files
-    for the same reason."""
-    out = os.path.join(app_dir(), "sololuck_pools.txt")
-    lines = []
-    def w(s=""):
-        lines.append(str(s))
-        print(s)
-    w("SoloLuck Miner v%s — stratum latency check" % APP_VERSION)
-    w(time.strftime("%Y-%m-%d %H:%M:%S"))
-    w()
-    for key in CHAIN_ORDER:
-        c = CHAINS[key]
-        if not c.get("doors"):
-            w("%-14s %s:%s  (one pool — nothing to choose)"
-              % (c["name"], c["host"], c["port"]))
-            continue
-        w("%s — measuring %d pools on port %s"
-          % (c["name"], len(c["doors"]), c["port"]))
-        rows = measure_doors(c["doors"], c["port"])
-        win = pick_door(rows)
-        for r in rows:
-            w("  %-8s %-24s %-16s %-10s %s"
-              % (r["label"], r["host"], r["ip"] or "-",
-                 ("%.1f ms" % r["ms"]) if r["ms"] is not None else "no answer",
-                 "%d/%d ok" % (r["ok"], r["tried"])
-                 + ((" — " + r["err"]) if r["err"] else "")))
-        w("  -> %s" % (("%s (%s)" % (win["label"], win["host"])) if win
-                       else "no pool answered — would use " + c["host"]))
-    try:
-        open(out, "w", encoding="utf-8").write("\n".join(lines) + "\n")
-        print("\nwrote %s" % out)
-    except Exception as e:
-        print("could not write %s: %r" % (out, e))
 
 
 def main():
@@ -3328,11 +2913,6 @@ def main():
         return
     if "--cpuinfo" in sys.argv:
         _cpuinfo()
-        return
-    # ⭐ --doors is the name this shipped under in v1.11.2 and stays accepted;
-    # everything the user reads says "pool", so that is the documented flag.
-    if "--pools" in sys.argv or "--doors" in sys.argv:
-        _doors()
         return
     if "--minetest" in sys.argv:
         i = sys.argv.index("--minetest")
@@ -3353,12 +2933,25 @@ def main():
         except Exception:
             pass
     root = tk.Tk()
+    if by_windows():
+        take_name("windows")
+        root.withdraw()             # no window flashing up at sign-in
+    elif name_taken("windows"):
+        root.withdraw()
+        messagebox.showinfo(APP_NAME, "SoloLuck Miner is already open: Windows started it. "
+                                      "You find its window in the taskbar.")
+        return
+    else:
+        take_name("hand")
     try:
         if float(root.tk.call("tk", "scaling")) < 1.2:
             root.tk.call("tk", "scaling", 1.2)
     except Exception:
         pass
-    MinerApp(root)
+    app = MinerApp(root)
+    if by_windows():
+        root.iconify()
+        root.after(AUTOSTART_WAIT_MS, app.start_by_windows)
     root.mainloop()
 
 

@@ -20,7 +20,7 @@ retries with the universal SSE2 build.
 
 ---
 
-## Use it (2 steps)
+## Use it
 
 ### 1. Run it
 Grab the latest **SoloLuckMiner** from https://sololuck.io and run it. On
@@ -35,10 +35,22 @@ mining engine…".
   app says which chain it actually belongs to.
 - **Worker name** — anything (e.g. `pc`).
 - The pool endpoint is **never typed** — the app sets it per coin. Bitcoin Cash always
-  uses `bch.sololuck.io:3333`; Bitcoin uses SoloLuck's one Bitcoin pool, in Jakarta (see
-  **The Bitcoin pool** below).
+  uses `bch.sololuck.io:3333`; Bitcoin always uses `sololuck.io:3335`.
 - Pick a **CPU load** (starts gentle at 25%; the slider stops at 90%, and above 80% your PC will feel slower).
 - Click **Start Mining**. The selected engine shows under the stats.
+
+### 3. Let it come back (your choice)
+Tick **Start with Windows and mine by itself**, or say yes when the app asks after your first
+accepted share. It then opens in the taskbar when you sign in to Windows and mines a minute
+later, with your saved address and CPU load. It costs some electricity, and it pays nothing
+unless your PC finds a block.
+
+- Off unless you say yes. The app asks once.
+- It is one line in your own start-up list (`HKCU\Software\Microsoft\Windows\CurrentVersion\Run`,
+  name `SoloLuckMiner`), written without admin rights. The tick takes it away again, and Task
+  Manager can switch it off under **Startup apps**. After an update the line points at the new
+  file by itself.
+- Deleting the app does not remove the line. Take the tick out first.
 
 ---
 
@@ -56,8 +68,9 @@ everything else:
 - a **folder** exclusion for the `SoloLuckMiner-engine` folder next to the app, and
 - a **process** exclusion for `cpuminer-*.exe` inside that folder.
 
-The app shows only the folder exclusion. Both stay until you remove them. In an administrator
-PowerShell:
+Windows shows the list of exclusions to administrators only. So the app notes the day you said yes in
+that folder (`shielded.txt`) and shows you that day; it cannot see whether the two are still there.
+Both stay until you remove them. In an administrator PowerShell:
 
     Remove-MpPreference -ExclusionPath "<engine folder>"
     Remove-MpPreference -ExclusionProcess "<engine folder>\cpuminer-*.exe"
@@ -78,8 +91,8 @@ A folder exclusion is enough, because the engine lives in that one stable folder
 
 ## Ports (difficulty tiers)
 The port only sets your *starting* difficulty; vardiff tunes it automatically.
-- `3335` — **Nano (default)** — difficulty 1, tuned for CPUs so your shares register fast
-- `3333` — Lite (Bitaxe / small ASICs) · `4334` — Pro · `3334` — TLS (encrypted)
+- `3335` — **Nano (default)** — for PCs, so your shares register fast
+- `3336` — Pocket (NerdMiners) · `3333` — Lite (Bitaxe / small ASICs) · `4334` — Pro · `3334` — TLS (encrypted)
 
 For CPU mining, **stick with 3335 (Nano)** — higher tiers can take days for a CPU to submit
 a single share.
@@ -117,33 +130,26 @@ Manual: `brew install autoconf automake libtool pkg-config curl jansson`, build
 ## Notes
 - A PC's hashrate is tiny vs ASICs — treat this as a lottery ticket, fitting for a solo pool.
 - Pure Python standard library (tkinter + urllib). Its only network use is downloading the
-  engine from GitHub and, while mining, the stratum connection to the pool you choose. Your
-  address never leaves your machine except as the stratum login.
+  engine from GitHub, asking sololuck.io at each start whether there is a newer version (and
+  downloading it), and, while mining, the stratum connection to the pool. Your address never
+  leaves your machine except as the stratum login. When Windows started the app, the question
+  about a newer version says so (`miner-latest.json?by=windows`): that is how we count how many
+  PCs come back.
 - The **cpuminer-opt** engine is GPLv2 by Jay D Dee — https://github.com/JayDDee/cpuminer-opt.
   Open-source; mine to any ckpool-style pool by changing the host/port.
 
 ---
 
-## The Bitcoin pool
-
-SoloLuck runs one Bitcoin pool, in Jakarta (`stratum.sololuck.io`), and
-`sololuck.io/users/<address>` shows your hashrate there.
-
-App versions 1.11.2 to 1.11.5 may still show a "US pool" choice, which now reaches the same
-Jakarta pool.
-
----
-
 ## About SoloLuck (the pool)
-[SoloLuck](https://sololuck.io) is a public **true-solo** Bitcoin pool, in Jakarta. You mine
+[SoloLuck](https://sololuck.io) is a public **true-solo** Bitcoin pool. You mine
 with your **own** BTC address as
 the username; if you solve a block, the network pays the full reward straight to you. The only
 fee is **0% — finders keepers**; solve a block and the whole reward is yours. Non-custodial —
 no account, no KYC.
 
 - **Stratum host:** `stratum.sololuck.io` (Bitcoin) · `bch.sololuck.io` (Bitcoin Cash)
-  - `:3336` Pocket (NerdMiners and other ESP32 boards) · `:3335` Nano (diff 1, CPUs) ·
-    `:3333` Lite (Bitaxe) · `:4334` Pro · `:3334` TLS (encrypted)
+  - `:3335` Nano (PCs) · `:3336` Pocket (NerdMiners) · `:3333` Lite (Bitaxe) · `:4334` Pro ·
+    `:3334` TLS (encrypted)
 - **Coinbase tag:** `/sololuck.io/`
 - **Setup / connect:** https://sololuck.io/setup
 - **Verify the claims yourself:** https://sololuck.io/verify
