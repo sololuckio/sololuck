@@ -12,6 +12,7 @@ import sololuck_miner as m
 ADDR = "bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4"        # BIP173's own example
 RUN, OFF = m.RUN_KEY, m.RUN_OFF_KEY
 take_name, name_taken = m.take_name, m.name_taken           # the real ones: Window puts stand-ins in their place
+init_engine, resolve_engine = m.MinerApp._init_engine, m.MinerApp._resolve_start_engine      # these too
 HOME = "C:\\Users\\me\\Downloads\\"
 
 
@@ -77,7 +78,7 @@ class Window(unittest.TestCase):
         self.running = set()                       # the names other copies hold
         self.engine = os.path.join(self.dir.name, "cpuminer-sse2.exe")
         open(self.engine, "w").close()
-        self.exe(HOME + "SoloLuckMiner-v1.12.0.exe")
+        self.exe(HOME + "SoloLuckMiner-v1.12.1.exe")
         no = lambda *a, **k: None
         for p in (mock.patch.dict(sys.modules, winreg=self.reg), mock.patch.object(m, "autostart_possible", lambda: True),
                   mock.patch.object(sys, "argv", ["SoloLuckMiner.exe"]), mock.patch.object(m, "APP_CFG_PATH", self.cfg),

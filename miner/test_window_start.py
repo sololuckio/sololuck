@@ -24,7 +24,7 @@ class Question(Window):
         self.assertEqual(len(self.asked), 1)
         for words in ("25% now", "costs some electricity and pays nothing unless this PC finds a block", "take the tick out"):
             self.assertIn(words, self.asked[0])
-        self.assertEqual(as_windows_reads_it(self.line()), (HOME + "SoloLuckMiner-v1.12.0.exe", ["--autostart"]))
+        self.assertEqual(as_windows_reads_it(self.line()), (HOME + "SoloLuckMiner-v1.12.1.exe", ["--autostart"]))
         self.assertEqual(self.reg.keys[RUN]["SoloLuckMiner"][1], self.reg.REG_SZ, "a % in the path is a letter, not a variable")
         self.assertEqual(app.auto_var.get(), 1)
         self.share(app, 2)
@@ -87,7 +87,7 @@ class Question(Window):
         self.assertEqual(self.asked, [])
 
     def test_08_already_on_is_not_asked(self):
-        self.reg.keys[RUN]["SoloLuckMiner"] = ('"%sSoloLuckMiner-v1.12.0.exe" --autostart' % HOME, 1)
+        self.reg.keys[RUN]["SoloLuckMiner"] = ('"%sSoloLuckMiner-v1.12.1.exe" --autostart' % HOME, 1)
         app = self.open()
         self.share(app)
         self.assertEqual((self.asked, self.saved()["asked_autostart"]), ([], True))
@@ -105,7 +105,7 @@ class Question(Window):
 
 class Line(Window):
     def test_10_the_line_follows_the_updates(self):
-        """1.12.0 says yes; 1.12.1 and 1.13.0 come as new files with new names; the old ones are deleted afterwards."""
+        """1.12.1 says yes; 1.12.2 and 1.13.0 come as new files with new names; the old ones are deleted afterwards."""
         app = self.open()
         self.box(app)[0].invoke()
         for new in ("SoloLuckMiner-v1.12.1.exe", "SoloLuckMiner-v1.13.0.exe"):
@@ -128,10 +128,10 @@ class Line(Window):
         self.assertEqual(run.call_args[0][0], [HOME + "SoloLuckMiner-v1.12.1.exe", "--autostart"])
 
     def test_12_a_moved_file_is_found_again_when_it_is_opened(self):
-        self.reg.keys[RUN]["SoloLuckMiner"] = ('"D:\\gone\\SoloLuckMiner-v1.12.0.exe" --autostart', 1)
-        self.exe("E:\\new place\\SoloLuckMiner-v1.12.0.exe")
+        self.reg.keys[RUN]["SoloLuckMiner"] = ('"D:\\gone\\SoloLuckMiner-v1.12.1.exe" --autostart', 1)
+        self.exe("E:\\new place\\SoloLuckMiner-v1.12.1.exe")
         self.assertEqual(self.open().auto_var.get(), 1)
-        self.assertEqual(as_windows_reads_it(self.line())[0], "E:\\new place\\SoloLuckMiner-v1.12.0.exe")
+        self.assertEqual(as_windows_reads_it(self.line())[0], "E:\\new place\\SoloLuckMiner-v1.12.1.exe")
 
     def test_13_a_no_is_not_turned_into_a_yes_by_an_update(self):
         self.answer = False
@@ -140,8 +140,8 @@ class Line(Window):
         self.assertEqual((self.open().auto_var.get(), self.line()), (0, None))
 
     def test_14_spaces_and_letters_of_other_languages(self):
-        for path in ("C:\\Users\\José Núñez\\Мои загрузки\\SoloLuckMiner-v1.12.0.exe", "C:\\Users\\王小明\\下載 (2)\\SoloLuckMiner-v1.12.0.exe",
-                     "C:\\Users\\O'Brien & Söhne\\100% ^x\\SoloLuckMiner-v1.12.0.exe"):
+        for path in ("C:\\Users\\José Núñez\\Мои загрузки\\SoloLuckMiner-v1.12.1.exe", "C:\\Users\\王小明\\下載 (2)\\SoloLuckMiner-v1.12.1.exe",
+                     "C:\\Users\\O'Brien & Söhne\\100% ^x\\SoloLuckMiner-v1.12.1.exe"):
             self.exe(path)
             self.assertTrue(m.set_autostart(True))
             self.assertEqual(as_windows_reads_it(self.line()), (path, ["--autostart"]))

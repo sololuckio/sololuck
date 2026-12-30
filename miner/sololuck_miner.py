@@ -46,7 +46,7 @@ ENGINE_DIR_NAME = "SoloLuckMiner-engine"
 # line, so this is 1.11.1 — not 1.11.0, which the betas already sort inside.
 # Every v1.10.1 user auto-downloads and auto-installs this while idle, so
 # nothing unfinished may ride in it.
-APP_VERSION = "1.12.0"
+APP_VERSION = "1.12.1"
 CHANGELOG_URL = "https://sololuck.io/changelog"
 # ── coins ────────────────────────────────────────────────────────────────────
 # ONE Windows app with a coin selector (Bitcoin, Bitcoin Cash, DigiByte).
@@ -1192,6 +1192,10 @@ def _ps_run(command, timeout=15):
 
 
 SHIELD_NOTE = "shielded.txt"   # beside the engine: which folder, which day
+SHIELD_WHY = ("Windows Defender removes mining engines, ours too. So Windows will now ask you once whether our engine folder may be "
+              "left alone. The question says \u201cWindows PowerShell\u201d, because that is what sets the exception.\n\n"
+              "It covers this one folder and the engine in it, and stays until you remove it: sololuck.io/miner shows how.\n\n"
+              "You can also go on without it. Then Defender may remove the engine.")
 SHIELD_OK = 77                 # the administrator's part ends with this once it has seen the rule in the list
 
 
@@ -1207,7 +1211,7 @@ def shield_day():
         return ""
 
 
-def av_exclusion_present():
+def av_exclusion_present(timeout=15):
     """Does Windows Defender's list name the engine folder? None when there is nothing to ask (not
     Windows, no Defender, no answer) — callers hide the UI on None rather than nag.
     🔴 False does NOT mean "not shielded": without administrator rights Windows hides the list and
@@ -1216,7 +1220,7 @@ def av_exclusion_present():
         return None
     try:
         d = os.path.normcase(os.path.normpath(engine_dir()))
-        said = _ps_run("$p=Get-MpPreference; if($p){'ok'}; $p.ExclusionPath").splitlines()
+        said = _ps_run("$p=Get-MpPreference; if($p){'ok'}; $p.ExclusionPath", timeout).splitlines()
         if not said or said[0].strip() != "ok":
             return None
         return d in [os.path.normcase(os.path.normpath(p.strip())) for p in said[1:] if p.strip()]
@@ -1272,7 +1276,7 @@ def add_av_exclusion():
         return False
 
 
-def _shield_engine_folder(report=lambda s: None):
+def _shield_engine_folder(report=lambda s: None, look=True):
     """Exclude the engine folder from Defender BEFORE the engine is written to disk,
     so a fresh download is never quarantined. Real-time protection stays fully ON —
     this tells Defender to skip the engine folder and cpuminer programs within it. Best-effort: if it's already
@@ -1281,7 +1285,7 @@ def _shield_engine_folder(report=lambda s: None):
     if os.name != "nt" or by_windows():          # no administrator prompt out of nowhere at sign-in
         return
     try:
-        if av_exclusion_present():
+        if look and av_exclusion_present():
             return
         report("Adding two Windows Security exclusions for the engine folder — approve "
                "the prompt. Real-time protection stays ON everywhere else; this skips "
@@ -1386,7 +1390,7 @@ def _http_get(url, want_json=False, timeout=180):
     return json.loads(data.decode("utf-8")) if want_json else data
 
 
-def download_engine(report=lambda s: None):
+def download_engine(report=lambda s: None, shield=True):
     """Fetch the PINNED cpuminer-opt release archive, verify its SHA-256, then
     extract the build matching this CPU (+ sse2 fallback + runtime DLLs), each
     re-verified on disk. Fails closed: any mismatch aborts with a security
@@ -1394,7 +1398,8 @@ def download_engine(report=lambda s: None):
     dest = engine_dir()
     # Shield the folder FIRST so Windows Defender can't quarantine the engine as it
     # lands — real-time protection stays on; only this folder is excluded.
-    _shield_engine_folder(report)
+    if shield:
+        _shield_engine_folder(report)
     report("Downloading the pinned mining engine cpuminer-opt %s (~18 MB, one time)…" % ENGINE_VERSION)
     _verify_log("download url=%s engine=%s" % (ENGINE_ZIP_URL, ENGINE_VERSION))
     blob = _http_get(ENGINE_ZIP_URL, timeout=300)
@@ -1514,6 +1519,8 @@ class MinerApp:
         # remembered answer for an unverified user engine; when Windows starts the app nobody is asked: no
         self._user_engine_choice = False if by_windows() else None
         self._quiet = False             # this run was started by Windows: no dialogs
+        self._engine_waits = False      # the (fast) engine is not here yet: the next Start brings it
+        self._start_after = False       # Start was pressed and mining begins once the engine is here
         self._asked_autostart = False   # the start-up question has its answer
         self._asking = False            # it was put in this run
         self._cur_addr = ""
@@ -2277,9 +2284,12 @@ class MinerApp:
         self.engine_error = None
         self.q.put(("__ENG__", os.path.basename(path), why))
 
-    def _init_engine(self):
+    def _init_engine(self, fetch=False, shield=True):
         """Same trust rules as ensure_engine(), but the 'run YOUR unverified
-        file?' question is bounced to the UI thread via the queue."""
+        file?' question is bounced to the UI thread via the queue. Opening the app
+        only looks what is here: the download, and with it Windows' administrator
+        prompt, waits for the first Start (fetch). When Windows started the app
+        nobody will press it, so there it is fetched at once, without a prompt."""
         try:
             over = find_user_miner()
             if over:
@@ -2294,8 +2304,7 @@ class MinerApp:
                     return  # resolution continues after the user answers
             # accept a cached engine only if it's the BEST build this CPU can run;
             # if a faster build is missing (e.g. antivirus removed it, leaving only
-            # the slow sse2 baseline) re-fetch it — download_engine() shields the
-            # folder first so the refetch survives with real-time protection ON.
+            # the slow sse2 baseline) the next Start re-fetches it.
             local = find_local_engine()
             ideal = (preferred_builds() or [None])[0]
             ideal_ok = bool(ideal and os.path.isfile(os.path.join(engine_dir(), ideal))
@@ -2303,8 +2312,18 @@ class MinerApp:
             if local and ideal_ok:
                 self._engine_ok(local, "SHA-256 verified")
                 return
+            if not (fetch or by_windows()):
+                self._engine_waits = True
+                if local:
+                    self._engine_ok(local, "SHA-256 verified (baseline — the next Start gets the fast one)")
+                else:
+                    self.q.put(("__ENGMSG__", "Engine: comes with your first Start (one time, about 18 MB)"))
+                return
             try:
-                p = download_engine(lambda s: self.q.put(("__ENGMSG__", s)))
+                say = lambda s: self.q.put(("__ENGMSG__", s))
+                if fetch and shield:
+                    _shield_engine_folder(say, look=False)      # _bring_engine() looked a moment ago
+                p = download_engine(say, shield=not fetch)
                 self._engine_ok(p, "downloaded + SHA-256 verified")
             except Exception:
                 if local:   # refetch failed but a slower verified build is present
@@ -2314,6 +2333,59 @@ class MinerApp:
         except Exception as e:
             self.engine_error = str(e)
             self.q.put(("__ENGERR__", str(e)))
+
+    def _bring_engine(self):
+        """Start was pressed and the engine is not here: ask what there is to ask, fetch it, then mine."""
+        self._engine_waits = False
+        self.start_btn.config(state="disabled")
+        self.status_lbl.config(text="● getting the engine…", fg=ORANGE)
+        # PowerShell takes a second or two, on an old PC much longer. False = Defender is there and no rule is known: only then Windows has to ask
+        threading.Thread(target=lambda: self.q.put(("__ASK__", not shield_day() and av_exclusion_present(90) is False)), daemon=True).start()
+
+    def _ask_then_fetch(self, ask):
+        shield = self._ask_shield() if ask else False
+        if shield is None:              # closed: as if Start had not been pressed
+            self._engine_waits = True
+            self._idle()
+            return
+        self._start_after = True
+        threading.Thread(target=self._init_engine, args=(True, shield), daemon=True).start()
+
+    def _go_on(self):
+        if self._start_after:
+            self._start_after = False
+            self._idle()
+            self.start()
+
+    def _idle(self):
+        self.start_btn.config(state="normal")
+        self.status_lbl.config(text="● stopped · %s" % CHAINS[self._chain()]["name"], fg=MUTED)
+
+    def _ask_shield(self):
+        """Our own words before Windows' own. True: go on, Windows asks; False: go on without the rule; None: closed."""
+        d, say = tk.Toplevel(self.root, bg=CARD, padx=22, pady=18), tk.StringVar(self.root)
+        d.title(APP_NAME)
+        d.transient(self.root)
+        d.resizable(False, False)
+        tk.Label(d, text="One question from Windows", bg=CARD, fg=FG, font=("Segoe UI", 14, "bold")).pack(anchor="w")
+        tk.Label(d, text=SHIELD_WHY, bg=CARD, fg=FG, font=("Segoe UI", 10), justify="left", wraplength=430).pack(anchor="w", pady=(8, 14))
+        row = tk.Frame(d, bg=CARD)
+        row.pack(anchor="w")
+        yes = tk.Button(row, text="Continue", command=lambda: say.set("yes"), bg=ORANGE, fg="#000", activebackground=ORANGE_HOT,
+                        relief="flat", font=("Segoe UI", 11, "bold"), padx=16, pady=7, cursor="hand2")
+        yes.pack(side="left")
+        tk.Button(row, text="Without it", command=lambda: say.set("no"), bg=BORDER, fg=FG, activebackground=BORDER, activeforeground=FG,
+                  relief="flat", font=("Segoe UI", 11), padx=16, pady=7, cursor="hand2").pack(side="left", padx=(10, 0))
+        d.protocol("WM_DELETE_WINDOW", lambda: say.set("closed"))
+        d.bind("<Escape>", lambda e: say.set("closed"))
+        d.bind("<Return>", lambda e: (d.focus_get() if isinstance(d.focus_get(), tk.Button) else yes).invoke())
+        d.update_idletasks()
+        d.geometry("+%d+%d" % (self.root.winfo_rootx() + max(0, (self.root.winfo_width() - d.winfo_reqwidth()) // 2), self.root.winfo_rooty() + 150))
+        d.grab_set()
+        yes.focus_set()
+        self.root.wait_variable(say)
+        d.destroy()
+        return {"yes": True, "no": False}.get(say.get())
 
     def _tier_from_name(self, name):
         n = name.lower()
@@ -2499,6 +2571,9 @@ class MinerApp:
             return
         addr = user_addr             # the exact stratum username form for this chain
 
+        if self._engine_waits and not quiet and not find_user_miner():
+            self._bring_engine()        # nothing is fetched, and Windows asks nothing, before somebody has pressed Start
+            return
         miner = self._resolve_start_engine()
         if not miner or not os.path.isfile(miner):
             if not self.engine_ready and not self.engine_error:
@@ -2509,7 +2584,7 @@ class MinerApp:
                     APP_NAME, _engine_missing_msg() + "\n\nRetry the download now?"):
                 self.engine_error = None
                 self.engine_lbl.config(text="Engine: downloading…", fg=MUTED)
-                threading.Thread(target=self._init_engine, daemon=True).start()
+                self._bring_engine()
             elif not self.engine_error:
                 messagebox.showerror(APP_NAME, _engine_missing_msg())
             return
@@ -2647,12 +2722,16 @@ class MinerApp:
                         % (name, (" — " + tier) if tier else "", why), MUTED)
             if shield_day():                # perhaps shielded just now, before the download
                 self._refresh_av_ui()
+            self._go_on()
         elif kind == "__ENGMSG__":
             self.engine_lbl.config(text=item[1], fg=MUTED)
             self._logln(item[1], MUTED)
         elif kind == "__ENGERR__":
             self.engine_lbl.config(text="Engine: unavailable — press Start for help", fg=RED)
             self._logln("Engine could not be prepared: %s" % item[1], RED)
+            self._go_on()                   # says what to do, and offers it once more
+        elif kind == "__ASK__":
+            self.root.after(0, lambda: self._ask_then_fetch(item[1]))      # not from here: an open box would hold up the output
         elif kind == "__CONFIRM__":
             self._user_engine_choice = _confirm_unverified_user_engine(item[1])
             _verify_log("user-supplied engine %s unverified -> %s"
@@ -2684,7 +2763,7 @@ class MinerApp:
         elif kind == "__UPDREADY__":
             self._update_path = item[1]
             self.update_btn.config(state="normal", text="Update now")
-            if self.proc is None:
+            if self.proc is None and not self._start_after:
                 self._logln("Update verified — installing now…", GREEN)
                 self._apply_update()       # idle → auto-install
             else:

@@ -72,8 +72,8 @@ class OnePool(Window):
                 self.assertEqual(found, [], os.path.basename(f))
 
     def test_07_the_version_stands_everywhere(self):
-        self.assertEqual(m.APP_VERSION, "1.12.0")
-        self.assertIn("v1.12.0", self.open().root.title())
+        self.assertEqual(m.APP_VERSION, "1.12.1")
+        self.assertIn("v1.12.1", self.open().root.title())
         for name in ("README.md", "gen-miners.py", "build.bat", "build-run.ps1", "SIGNING.md", "sololuck_miner.py"):
             with open(os.path.join(HERE, name), encoding="utf-8") as f:
                 self.assertNotRegex(f.read().replace("settings of 1.11.5 or older", ""), r"1\.11\.5", name)

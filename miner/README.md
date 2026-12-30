@@ -11,7 +11,7 @@ shared between them, so an address can never be carried onto the wrong chain.
 > exactly the point of a solo pool. If your CPU solves a block, the whole reward is paid
 > straight to *your* address on-chain — the whole reward, 0% pool fee.
 
-This is a **clean wrapper**: it has no mining code inside it. On first run it detects your
+This is a **clean wrapper**: it has no mining code inside it. With your first Start it looks at your
 CPU and **downloads the matching build from the pinned cpuminer-opt release** (Jay D Dee's,
 GPLv2) into a folder next to the app, **verifies every file against a SHA-256 manifest
 baked into the app** (anything that doesn't match is quarantined, never run), then runs it.
@@ -62,9 +62,11 @@ cpuminer engine the app downloads to be flagged. The app itself may be flagged t
 promise otherwise. The app and its build scripts are open source (this folder), and every
 release is GPG-signed, with checksums on https://sololuck.io/setup.
 
-The app's **Shield it** button asks for admin rights once (one UAC prompt) and adds two Windows
-Defender exclusions before the engine is written to disk. Real-time protection stays on for
-everything else:
+Opening the app asks nothing and downloads nothing. With your first Start it says what Windows is
+about to ask, and then Windows asks for admin rights once (one UAC prompt, in the name of Windows
+PowerShell). With a yes the app adds two Windows Defender exclusions before the engine is written to
+disk. You can go on without them; the **Shield it** button asks again when you want it. Real-time
+protection stays on for everything else:
 - a **folder** exclusion for the `SoloLuckMiner-engine` folder next to the app, and
 - a **process** exclusion for `cpuminer-*.exe` inside that folder.
 
@@ -78,7 +80,7 @@ Both stay until you remove them. In an administrator PowerShell:
 Older versions added the process rule without the folder (`cpuminer-*.exe` on its own); remove
 that one with `Remove-MpPreference -ExclusionProcess "cpuminer-*.exe"`.
 
-If you'd rather not use the button, or the download is blocked or mining won't start:
+If you went on without them, or the download is blocked or mining won't start:
 1. Windows Security → **Virus & threat protection**.
 2. **Protection history** → **Allow / Restore** any "SoloLuck" or "cpuminer" item.
 3. Add an **Exclusion (Folder)** for the `SoloLuckMiner-engine` folder next to the app
