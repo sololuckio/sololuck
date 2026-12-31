@@ -62,8 +62,8 @@ cpuminer engine the app downloads to be flagged. The app itself may be flagged t
 promise otherwise. The app and its build scripts are open source (this folder), and every
 release is GPG-signed, with checksums on https://sololuck.io/setup.
 
-Opening the app asks nothing and downloads nothing. With your first Start it says what Windows is
-about to ask, and then Windows asks for admin rights once (one UAC prompt, in the name of Windows
+Opening the app asks you nothing; it only looks for a newer version of itself, and fetches it if
+there is one. With your first Start it says what Windows is about to ask, and then Windows asks for admin rights once (one UAC prompt, in the name of Windows
 PowerShell). With a yes the app adds two Windows Defender exclusions before the engine is written to
 disk. You can go on without them; the **Shield it** button asks again when you want it. Real-time
 protection stays on for everything else:
